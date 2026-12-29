@@ -15,6 +15,20 @@ Group bullets under the categories that apply: Added, Changed, Deprecated, Remov
 
 Use one heading per change: `## YYYY-MM-DD — title`. Under it, keep only the subsections that have items. End with a Why line.
 
+## 2026-12-29 — Global gitleaks pre-push hook
+
+### Added
+
+- dot_config/git/hooks/executable_pre-push: global git pre-push hook that runs gitleaks (redacted output) on the commits being pushed and blocks the push on findings or when gitleaks is missing. It then chains to the repository's own pre-push hook, if one exists.
+- dot_config/git/hooks/executable_dispatch and symlink_<hook> entries: every other hook name forwards to the repository's own hook in the git common dir, so the global core.hooksPath does not hide existing .git/hooks hooks.
+- scripts/install-git-pre-push.sh: for repositories whose local core.hooksPath points at their own hooks directory (for example .githooks), installs an untracked wrapper at <hooks dir>/pre-push that calls the global hook. The wrapper is listed in .git/info/exclude. An existing untracked pre-push is kept as pre-push.repo-hook and runs after the scan. A tracked pre-push is left untouched and reported.
+
+### Changed
+
+- dot_gitconfig.tmpl: core.hooksPath = ~/.config/git/hooks.
+
+**Why:** Axel approved a global pre-push gitleaks hook via chezmoi on 2026-12-29.
+
 ## 2026-12-29 — Round 2: generated Role block, global hook migration, and agent-task form
 
 ### Added

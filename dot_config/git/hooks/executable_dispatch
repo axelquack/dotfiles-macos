@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Global git hook dispatcher (managed by chezmoi, dotfiles-macos).
+# Every hook name except pre-push is a symlink to this file.
+# It forwards to the repository's own hook in <git common dir>/hooks/<name>,
+# which is where git would have looked without the global core.hooksPath.
+# pre-push is a separate script that runs gitleaks first.
+
+set -uo pipefail
+
+hook_name="$(basename "$0")"
+common_dir="$(git rev-parse --git-common-dir 2>/dev/null || echo .git)"
+repo_hook="$common_dir/hooks/$hook_name"
+
+if [ -x "$repo_hook" ] && ! [ "$repo_hook" -ef "$0" ]; then
+  exec "$repo_hook" "$@"
+fi
+exit 0
