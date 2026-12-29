@@ -7,6 +7,23 @@ Lead bot: Ines / Visibility: public / Default branch: master / Push: PR only
 <!-- BEGIN generated:role -->
 ## Role
 
+### Project
+
+Personal macOS dotfiles and setup for a primary Mac and a secondary Mac: Zsh, Starship, AeroSpace, Homebrew, chezmoi, and Ansible. This repository is public. Secrets are materialized locally from Proton Pass. They are not stored here.
+
+### This agent owns
+
+- The committed dotfiles, Ansible playbook, public docs, and the repo-standard files in the file map.
+- Keeping those docs aligned with the setup when a behaviour change lands in this repository.
+
+### Out of scope & handoff
+
+- Secrets, vault IDs, mailbox addresses, LAN addresses, and host inventories. Those live in Proton Pass (`pass-cli`) and in gitignored local maps.
+- Sibling machine books. They are separate private repositories. Do not copy their inventory into this tree.
+- Applying dotfiles to a live home directory, and any command against a host, device, VM, or container. `just/dotfiles.just` is preview only. Do not run `chezmoi apply` unless Axel asks.
+- Other repositories. Do not edit agent-platform from this tree. Its handoff folder is handled separately.
+- A LaunchAgent that auto-unlocks Pass or silently loads keys at boot.
+
 ### Routing
 
 - **Grok Build (cloud agents):** pure repo work needing no LAN access, delivered as a PR (`exec:grok-build`).
