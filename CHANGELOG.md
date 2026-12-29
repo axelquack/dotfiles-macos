@@ -15,6 +15,14 @@ Group bullets under the categories that apply: Added, Changed, Deprecated, Remov
 
 Use one heading per change: `## YYYY-MM-DD — title`. Under it, keep only the subsections that have items. End with a Why line.
 
+## 2026-12-29 — Disable Grok CLI auto-update for pinned 1.0.116
+
+### Changed
+
+- [`dot_grok/config.toml.tmpl`](dot_grok/config.toml.tmpl): set `[cli] auto_update = false` so Herdr panes stay pinned on Grok CLI `1.0.116` (`grok-4.7` default model and all other settings unchanged).
+
+**Why:** Axel approved pinning one Grok CLI version across Herdr panes on 2026-12-29 (coordination with Shepherd).
+
 ## 2026-12-29 — Shared agent rulebook and permission guard
 
 ### Added
