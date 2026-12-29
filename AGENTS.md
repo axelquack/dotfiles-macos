@@ -23,6 +23,13 @@ Personal macOS dotfiles and setup for a primary Mac and a secondary Mac: Zsh, St
 - Other repositories. Do not edit agent-platform from this tree. Its handoff folder is handled separately.
 - A LaunchAgent that auto-unlocks Pass or silently loads keys at boot.
 
+
+### Routing
+
+- **Grok Build (cloud agents):** pure repo work needing no LAN access, delivered as a PR (`exec:grok-build`).
+- **Herdr on `haumea`:** anything touching hosts, VMs, Home Assistant, NAS, or LAN-only services (`exec:herdr-haumea`).
+- **Shared rulebook:** [`grok-bot-stack/docs/agent-rules.md`](https://github.com/axelquack/grok-bot-stack/blob/master/docs/agent-rules.md) (hard limits mirrored in `.grok/config.toml`).
+
 ## Start here
 
 Read in this order:
