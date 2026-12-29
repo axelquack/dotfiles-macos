@@ -401,3 +401,11 @@ Versions published before this commit remain available under Apache-2.0.
 ## Feedback
 
 Open an issue on the [GitHub repository](https://github.com/axelquack/dotfiles-macos) or contact the repository owner.
+
+## Global gitleaks pre-push hook
+
+- ~/.config/git/hooks is the global hooks directory (core.hooksPath in ~/.gitconfig). pre-push runs gitleaks on the commits being pushed and blocks the push when gitleaks reports a leak or is not installed. Output is redacted.
+- Other hook names in that directory are symlinks to dispatch, which forwards to the repository's own hook under .git/hooks.
+- Many repositories set core.hooksPath = .githooks locally, which overrides the global setting. scripts/install-git-pre-push.sh adds an untracked wrapper .githooks/pre-push (excluded through .git/info/exclude) that calls the global hook. Run it again after cloning a repository or after just setup if the wrapper is missing.
+- Apply only these targets: chezmoi apply ~/.gitconfig ~/.config/git/hooks.
+

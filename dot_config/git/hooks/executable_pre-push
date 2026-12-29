@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+# Global git pre-push hook (managed by chezmoi, dotfiles-macos).
+#
+# 1. Runs gitleaks on the commits being pushed and blocks the push on findings.
+# 2. Chains to the repository's own pre-push hook, if it has one, so existing
+#    per-repo hooks keep working.
+#
+# Reached in two ways:
+# - Directly, when core.hooksPath resolves to this directory (global setting).
+# - Through the wrapper that scripts/install-git-pre-push.sh puts at
+#   <repo hooks dir>/pre-push in repositories whose local core.hooksPath
+#   points at their own hooks directory (for example .githooks).
+#
+# A missing gitleaks blocks the push.
+
+set -uo pipefail
+
+hook_name="pre-push"
+remote_name="${1:-}"
+marker="chezmoi-global-pre-push-wrapper"
+
+input="$(cat)"
+
+is_zero() {
+  case "$1" in
+    0000000000000000000000000000000000000000) return 0 ;;
+    0000000000000000000000000000000000000000000000000000000000) return 0 ;;
+  esac
+  return 1
+}
+
+find_gitleaks() {
+  if command -v gitleaks >/dev/null 2>&1; then
+    command -v gitleaks
+    return 0
+  fi
+  local p
+  for p in /opt/homebrew/bin/gitleaks /usr/local/bin/gitleaks "$HOME/.local/bin/gitleaks"; do
+    if [ -x "$p" ]; then
+      printf '%s\n' "$p"
+      return 0
+    fi
+  done
+  return 1
+}
+
+scan_range() {
+  local gl out rc
+  if ! gl="$(find_gitleaks)"; then
+    echo "pre-push: gitleaks is not installed; refusing to push without a secret scan." >&2
+    return 1
+  fi
+  out="$("$gl" git --redact --no-banner --log-opts="$1" . 2>&1)"
+  rc=$?
+  if [ "$rc" -ne 0 ]; then
+    echo "pre-push: gitleaks blocked the push (exit $rc) for commits: $1" >&2
+    printf '%s\n' "$out" | grep -E 'RuleID|File:|Line:|Commit:|leaks found|ERR' >&2
+    return 1
+  fi
+  return 0
+}
+
+is_wrapper() {
+  [ -f "$1" ] && head -n 5 "$1" 2>/dev/null | grep -q "$marker"
+}
+
+if [ -n "$input" ] && git rev-parse --git-dir >/dev/null 2>&1; then
+  while read -r local_ref local_sha remote_ref remote_sha; do
+    [ -z "${local_sha:-}" ] && continue
+    if is_zero "$local_sha"; then
+      continue # branch deletion, nothing to scan
+    fi
+    if is_zero "${remote_sha:-}"; then
+      # New ref on the remote: scan commits that the remote does not have yet.
+      if [ -n "$remote_name" ] && git remote | grep -qx -- "$remote_name"; then
+        opts="$local_sha --not --remotes=$remote_name"
+      else
+        opts="$local_sha --not --remotes"
+      fi
+    else
+      opts="$remote_sha..$local_sha"
+    fi
+    if ! scan_range "$opts"; then
+      exit 1
+    fi
+  done <<< "$input"
+fi
+
+# Chain to the repository's own pre-push hook.
+common_dir="$(git rev-parse --git-common-dir 2>/dev/null || echo .git)"
+candidates=()
+if [ -n "${GLOBAL_PRE_PUSH_REPO_HOOKS_DIR:-}" ]; then
+  candidates+=("$GLOBAL_PRE_PUSH_REPO_HOOKS_DIR/$hook_name")
+else
+  candidates+=("$common_dir/hooks/$hook_name")
+fi
+
+for repo_hook in "${candidates[@]}"; do
+  [ -e "$repo_hook" ] || continue
+  [ "$repo_hook" -ef "$0" ] && continue
+  if is_wrapper "$repo_hook"; then
+    # The wrapper replaced a repository hook that the installer saved alongside it.
+    saved="$(dirname "$repo_hook")/pre-push.repo-hook"
+    if [ -x "$saved" ]; then
+      printf '%s\n' "$input" | "$saved" "$@"
+      exit $?
+    fi
+    continue
+  fi
+  if [ -x "$repo_hook" ]; then
+    printf '%s\n' "$input" | "$repo_hook" "$@"
+    exit $?
+  fi
+done
+
+exit 0
