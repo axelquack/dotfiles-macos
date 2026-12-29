@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Users/axelquack/Developer/Projects/grok-bot-stack/hooks/pre-tool-guard.sh",
+            "timeout": 5,
+            "failClosed": true
+          }
+        ]
+      }
+    ]
+  }
+}

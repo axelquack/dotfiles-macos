@@ -15,6 +15,14 @@ Group bullets under the categories that apply: Added, Changed, Deprecated, Remov
 
 Use one heading per change: `## YYYY-MM-DD — title`. Under it, keep only the subsections that have items. End with a Why line.
 
+## 2026-12-29 — Add global Grok PreToolUse hard-limit hook
+
+### Added
+
+- [`dot_grok/hooks/pre-tool-guard.json`](dot_grok/hooks/pre-tool-guard.json): global Grok `PreToolUse` hook (`failClosed: true`) invoking `grok-bot-stack/hooks/pre-tool-guard.sh` across all repos.
+
+**Why:** Axel approved replacing 52 copied per-repo `.grok/config.toml` deny blocks with one shared hook on 2026-12-29.
+
 ## 2026-12-29 — Disable Grok CLI auto-update for pinned 1.0.116
 
 ### Changed
