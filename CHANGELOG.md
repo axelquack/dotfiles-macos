@@ -15,6 +15,17 @@ Group bullets under the categories that apply: Added, Changed, Deprecated, Remov
 
 Use one heading per change: `## YYYY-MM-DD — title`. Under it, keep only the subsections that have items. End with a Why line.
 
+## 2026-12-31 — Document Goose CLI upgrade to 1.63.0
+
+### Changed
+
+- Documented Goose CLI 1.63.0, upgraded from 1.45.0, and Goose Desktop 1.63.0.
+- Documented that Goose 1.63.0 sends x-opencode-session for oc_go and oc_go_qwen through session_id_header_override.
+- dot_config/goose/custom_providers/oc_go.json and oc_go_qwen.json: removed the static x-opencode-session fallback and kept session_id_header_override, after one-shot tests of both providers succeeded without the static header.
+- Moved the entry for PR #32 (Send OpenCode Go session header from Goose) above the entries for PR #31 to restore newest-first order.
+
+**Why:** Keep the documentation consistent with the installed Goose versions and the verified session header behavior.
+
 ## 2026-12-31 — Read-only command allowlist for Grok CLI
 
 ### Added
@@ -44,7 +55,6 @@ Use one heading per change: `## YYYY-MM-DD — title`. Under it, keep only the s
 - Documented the setup in `docs/secrets-pass.md`.
 
 **Why:** Plaintext MCP tokens were loaded into every shell. Per-process loading keeps them out of the global environment.
-
 ## 2026-12-31 — Document Goose keys moved to Proton Pass
 
 ### Changed
@@ -80,6 +90,15 @@ Use one heading per change: `## YYYY-MM-DD — title`. Under it, keep only the s
 
 **Why:** Global startup was putting OPENAI_API_KEY, MISTRAL_API_KEY and OPENROUTER_API_KEY into every zsh and its child processes.
 
+## 2026-12-31 — Send OpenCode Go session header from Goose
+
+### Fixed
+
+- dot_config/goose/custom_providers/oc_go.json and oc_go_qwen.json: added the required x-opencode-session header. Goose 1.51.0 and later send the current Goose session ID through session_id_header_override; older versions ignore that field and send the static fallback in headers.
+- docs/home-machines-apps.md: documented the transitional configuration and cleanup after upgrading.
+
+**Why:** OpenCode Go rejects requests without x-opencode-session with HTTP 400. Upgrading Goose alone fixes only its built-in opencode_go provider.
+
 ## 2026-12-31 — Related secret-file permission fixes
 
 ### Security
@@ -109,15 +128,6 @@ Use one heading per change: `## YYYY-MM-DD — title`. Under it, keep only the s
 - Documented in docs/runbooks/launchd-api-keys.md, with rollback.
 
 **Why:** GUI apps started by launchd inherited the keys. Approved by Axel on 2026-12-31.
-
-## 2026-12-31 — Send OpenCode Go session header from Goose
-
-### Fixed
-
-- dot_config/goose/custom_providers/oc_go.json and oc_go_qwen.json: added the required x-opencode-session header. Goose 1.51.0 and later send the current Goose session ID through session_id_header_override; older versions ignore that field and send the static fallback in headers.
-- docs/home-machines-apps.md: documented the transitional configuration and cleanup after upgrading.
-
-**Why:** OpenCode Go rejects requests without x-opencode-session with HTTP 400. Upgrading Goose alone fixes only its built-in opencode_go provider.
 
 ## 2026-12-31 — Scheduled encrypted Obsidian vault backup
 
