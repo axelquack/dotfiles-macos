@@ -15,6 +15,14 @@ Group bullets under the categories that apply: Added, Changed, Deprecated, Remov
 
 Use one heading per change: `## YYYY-MM-DD — title`. Under it, keep only the subsections that have items. End with a Why line.
 
+## 2026-12-31 — Scheduled encrypted Obsidian vault backup
+
+### Added
+
+- scripts/obsidian-vault-backup.sh, templates/de.axelquack.obsidian-vault-backup.plist, templates/obsidian-vault-backup.json.example and docs/runbooks/obsidian-vault-backup.md: daily restic backup of the Obsidian vault to a NAS SMB share, with retention, integrity checks and a private restore test.
+
+**Why:** Obsidian Sync does not replace a versioned backup, and Axel approved a scheduled encrypted backup on 2026-12-31.
+
 ## 2026-12-29 — Global gitleaks pre-push hook
 
 ### Added
