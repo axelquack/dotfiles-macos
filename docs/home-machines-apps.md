@@ -417,6 +417,15 @@ After OpenCode re-login (`/connect xai`), re-import:
 ./scripts/sync-goose-from-opencode.sh
 ```
 
+#### OpenCode Go session header
+
+The custom providers `oc_go` (OpenAI-compatible) and `oc_go_qwen` (Anthropic Messages) must send `x-opencode-session`. OpenCode Go rejects requests without it with HTTP 400 and asks for a stable ID per conversation for routing and prompt caching.
+
+- Goose 1.51.0 and later: `"session_id_header_override": "x-opencode-session"` sends the current Goose session ID. Goose 1.53.0 and later also preserve the session context across the reply lifecycle.
+- Older Goose versions, including 1.45.0: ignore `session_id_header_override` and send the static `headers` value. This is only a temporary workaround because every conversation using that provider shares one ID.
+- After upgrading all Goose installations that share the config (CLI and Desktop), remove the static `headers` entry and keep `session_id_header_override`.
+- Upgrading alone fixes only Goose's built-in `opencode_go` provider; the custom providers still need `session_id_header_override`. Existing Goose processes must be restarted to load changed provider config.
+
 #### Desktop “Configuration Error” / missing provider
 
 | Symptom | Likely cause | Fix |

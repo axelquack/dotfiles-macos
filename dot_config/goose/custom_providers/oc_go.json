@@ -5,6 +5,10 @@
   "description": "OpenCode Go whitelist — OpenAI-compatible chat/completions (same models as OpenCode provider.opencode-go).",
   "api_key_env": "OPENCODE_GO_API_KEY",
   "base_url": "https://opencode.ai",
+  "headers": {
+    "x-opencode-session": "ses_goose_oc-go"
+  },
+  "session_id_header_override": "x-opencode-session",
   "base_path": "zen/go/v1/chat/completions",
   "catalog_provider_id": "opencode-go",
   "dynamic_models": false,

@@ -15,6 +15,15 @@ Group bullets under the categories that apply: Added, Changed, Deprecated, Remov
 
 Use one heading per change: `## YYYY-MM-DD — title`. Under it, keep only the subsections that have items. End with a Why line.
 
+## 2026-12-31 — Send OpenCode Go session header from Goose
+
+### Fixed
+
+- dot_config/goose/custom_providers/oc_go.json and oc_go_qwen.json: added the required x-opencode-session header. Goose 1.51.0 and later send the current Goose session ID through session_id_header_override; older versions ignore that field and send the static fallback in headers.
+- docs/home-machines-apps.md: documented the transitional configuration and cleanup after upgrading.
+
+**Why:** OpenCode Go rejects requests without x-opencode-session with HTTP 400. Upgrading Goose alone fixes only its built-in opencode_go provider.
+
 ## 2026-12-31 — Scheduled encrypted Obsidian vault backup
 
 ### Added
