@@ -103,7 +103,7 @@ Read in this order:
 | `scripts/streamdeck-apply.sh` | Rebuild and reload the Stream Deck profile | Whoever changes the deck profile |
 | `scripts/streamdeck_icon.swift` | Draw Stream Deck icons | Whoever changes the deck profile |
 | `scripts/streamdeck_profile.py` | Describe the Stream Deck keys | Whoever changes the deck profile |
-| `scripts/sync-goose-from-opencode.sh` | Copy local Goose credentials from OpenCode. Never prints them | Whoever changes that import |
+| `scripts/sync-goose-from-opencode.sh` | Conditionally copy and refresh xAI OAuth from OpenCode into Goose's token file; no API key writes. Never prints credentials | Whoever changes that import |
 | `scripts/topgrade-precheck.sh` | Pass session and SSH agent before topgrade. Pins Intel formulae | Whoever changes the update flow |
 | `scripts/topgrade-wrap.sh` | Skip the Mac App Store step over SSH | Whoever changes the update flow |
 | `.gitleaks.toml` | Gitleaks rules and the allowlist, including the license example line | Whoever changes the secret check |

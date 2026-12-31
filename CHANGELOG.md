@@ -15,6 +15,16 @@ Group bullets under the categories that apply: Added, Changed, Deprecated, Remov
 
 Use one heading per change: `## YYYY-MM-DD — title`. Under it, keep only the subsections that have items. End with a Why line.
 
+## 2026-12-31 — Document Goose keys moved to Proton Pass
+
+### Changed
+
+- Documented that COHERE_API_KEY and OPENCODE_GO_API_KEY come from Proton Pass through scripts/goose-with-pass.sh. OPENCODE_API_KEY and OPENCODE_ZEN_API_KEY remain in Goose's store, pending migration.
+- Corrected outdated descriptions of scripts/sync-goose-from-opencode.sh: it imports and refreshes xAI OAuth into the separate ~/.config/goose/xai_oauth/tokens.json only when OpenCode auth.json contains that credential. Neither Goose API key store held SuperGrok OAuth tokens.
+- Noted a known issue unrelated to the switch: Goose 1.45.0 gets HTTP 400 from OpenCode Go because the x-opencode-session header is missing.
+
+**Why:** Keep the documentation consistent with the current key sources and the actual behavior of the sync script.
+
 ## 2026-12-31 — Pass-cli lookups for shell keys, retired zshrc.local writer, Goose runtime keys
 
 ### Changed

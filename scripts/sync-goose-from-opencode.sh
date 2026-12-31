@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Import OpenCode credentials into Goose (local only — never prints secrets).
 #
-# SuperGrok: copies xAI OAuth tokens from OpenCode auth.json into
-#   ~/.config/goose/xai_oauth/tokens.json
+# SuperGrok: only if OpenCode auth.json has an xAI OAuth credential with access
+#   and refresh tokens, copies them into ~/.config/goose/xai_oauth/tokens.json,
+#   tries to refresh them, and saves refreshed tokens back to both files.
+#   Otherwise warns and skips. This file is separate from Goose's API key stores.
 #   Same OAuth client_id as OpenCode / Grok CLI — subscription, not XAI_API_KEY.
 #
-# Zen / Go / Cohere: copies API keys from OpenCode auth.json into Goose's
-#   keyring JSON blob (service=goose, account=secrets) and secrets.yaml fallback.
+# Zen / Go / Cohere: only reports that API keys found in OpenCode auth.json were
+#   skipped. Use scripts/goose-with-pass.sh for keys mapped in Proton Pass.
 #
 # Usage:
 #   ./scripts/sync-goose-from-opencode.sh
