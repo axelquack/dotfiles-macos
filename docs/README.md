@@ -17,6 +17,7 @@ The license is PolyForm Noncommercial 1.0.0 (`LICENSE`). Versions published befo
 - [home-layout](home-layout.md)
 - [home-machines-apps](home-machines-apps.md)
 - [primary](primary.md)
+- [obsidian-vault-backup](runbooks/obsidian-vault-backup.md)
 - [secondary](secondary.md)
 - [secrets-pass](secrets-pass.md)
 - [smb-unifi-nas](smb-unifi-nas.md)

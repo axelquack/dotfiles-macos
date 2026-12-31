@@ -1,0 +1,19 @@
+{
+  "vault": "~/Obsidian/YourVault",
+  "mount_point": "/Volumes/YOUR_BACKUP_SHARE",
+  "repository": "/Volumes/YOUR_BACKUP_SHARE/YOUR_BACKUP_FOLDER/obsidian-vault-restic",
+  "nas_address": "YOUR_NAS_IPV4",
+  "smb_user": "YOUR_SMB_USER",
+  "smb_share": "YOUR_BACKUP_SHARE",
+  "excludes": [
+    ".trash",
+    ".DS_Store",
+    ".obsidian/workspace*",
+    ".obsidian/plugins/*/data.json"
+  ],
+  "retention": {
+    "keep_daily": 14,
+    "keep_weekly": 8,
+    "keep_monthly": 12
+  }
+}

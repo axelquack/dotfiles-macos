@@ -272,6 +272,7 @@ $(chezmoi source-path)/macOS.sh
 | [machine.md.example](machine.md.example) | Template for private gitignored `machine-*.md` files |
 | [machine-ssh-hosts.md.example](machine-ssh-hosts.md.example) | Template for private fleet SSH inventory (gitignored `machine-ssh-hosts.md`) |
 | [Secrets: Pass + chezmoi](docs/secrets-pass.md) | Replicate keys/API env from Pass (no private inventory in git) |
+| [Obsidian vault restic backup](docs/runbooks/obsidian-vault-backup.md) | Set up, verify and restore the encrypted vault backup |
 | [Home layout](docs/home-layout.md) | `$HOME` vs `~/.config` vs `~/Developer`; what chezmoi owns |
 | [SSH hosts policy](docs/ssh-hosts.md) | Dual alias + `HostName` IP pattern (no LAN inventory) |
 | [AGENTS.md](AGENTS.md) · [SECURITY.md](SECURITY.md) | Public agent + security policy |
@@ -325,6 +326,7 @@ Files prefixed with `dot_` map to dotfiles in `~/`. Files in `dot_config/` map t
 | `scripts/bootstrap-secrets-from-pass.sh` | Materialize SSH keys / apply secrets plumbing from Pass |
 | `scripts/sync-goose-from-opencode.sh` | Import OpenCode SuperGrok OAuth + Zen/Go/Cohere keys into local Goose (never prints secrets) |
 | `scripts/mount-unifi-smb.sh` | Mount UniFi NAS SMB shares by reserved IP (inventory in gitignored `smb-hosts.local`) |
+| `scripts/obsidian-vault-backup.sh` | Encrypted scheduled Obsidian vault restic backup and restore test ([runbook](docs/runbooks/obsidian-vault-backup.md)) |
 | `scripts/himalaya-setup.sh` | himalaya-tui (cargo) + `~/.config/himalaya/config.toml` from gitignored account map; optional Mail.app profile |
 | `scripts/streamdeck-apply.sh` | Quit Stream Deck app, compile `streamdeck-icon`, write MK.2 + MCP profiles from `streamdeck_profile.py`, relaunch |
 | `brewfile.home.machines` | Shared Homebrew casks, formulae, and MAS apps (includes `pass-cli`, `gitleaks`, `himalaya`, Terraform from `hashicorp/tap`, Grok Bot cask `grok-bot`, …). homebrew-core no longer ships current Terraform (BSL); the inwx repo's `just validate` needs the tap formula. |
