@@ -15,6 +15,16 @@ Group bullets under the categories that apply: Added, Changed, Deprecated, Remov
 
 Use one heading per change: `## YYYY-MM-DD — title`. Under it, keep only the subsections that have items. End with a Why line.
 
+## 2026-12-31 — All MCP secrets loaded from Proton Pass
+
+### Security
+
+- Axel approved storing the remaining six MCP and API secret names in Proton Pass. All twelve names now load per process through `pass-cli run`.
+- Renamed the former plaintext env files to `.pre-passcli-2026-12-31` (mode 600) and removed the loader's plaintext fallback. The remaining two `~/.cursor/mcp.json` literal headers now use env references.
+- Extended `scripts/mcp-refs.env.example` with placeholder references.
+
+**Why:** Keep plaintext MCP tokens out of every launch path.
+
 ## 2026-12-31 — pass-cli per-process MCP secrets
 
 ### Changed

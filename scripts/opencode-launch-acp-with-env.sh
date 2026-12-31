@@ -7,8 +7,7 @@
 # Never: opencode acp acp  (exits immediately -> "ACP connection closed")
 #
 # 2026-12-31: secrets are loaded per process by ~/.local/libexec/mcp-pass-env.sh.
-# Covered names come from Proton Pass via pass-cli; gap names still come from the
-# legacy ~/.config/opencode/.env and ~/.grok/.env (read inside that helper only).
+# All values come from Proton Pass via pass-cli.
 # Previous version: launch-acp-with-env.sh.pre-passcli-2026-12-31
 set -euo pipefail
 # Prefer Homebrew (brewfile SoT). ~/.opencode/bin may be a stale installer copy.
