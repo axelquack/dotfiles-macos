@@ -15,6 +15,15 @@ Group bullets under the categories that apply: Added, Changed, Deprecated, Remov
 
 Use one heading per change: `## YYYY-MM-DD — title`. Under it, keep only the subsections that have items. End with a Why line.
 
+## 2026-12-31 — Read-only command allowlist for Grok CLI
+
+### Added
+
+- [`dot_grok/config.toml.tmpl`](dot_grok/config.toml.tmpl): `[permission] allow` list of read-only commands (file listing and reading, search, git and gh reads) so read-only inspection never prompts in ask or auto mode. Deny rules and the global hook still win.
+- [`docs/grok-permissions.md`](docs/grok-permissions.md): how deny, allow and the protected-path hold interact, and why always-approve panes can still block.
+
+**Why:** stack review Phase 1 item 3; Axel asked on 2026-12-31 to fix everything left from the review.
+
 ## 2026-12-31 — Document Goose keys moved to Proton Pass
 
 ### Changed
