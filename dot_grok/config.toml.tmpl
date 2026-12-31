@@ -109,6 +109,21 @@ theme = "tokyonight"
 [session]
 auto_compact_threshold_percent = 50
 
+# Read-only command allowlist (see docs/grok-permissions.md). Only approves;
+# deny rules and the global PreToolUse hook still win. No effect in always-approve
+# panes, it removes prompts when a session runs in ask or auto mode.
+[permission]
+allow = [
+  "Bash(ls *)", "Bash(ls)", "Bash(pwd)", "Bash(cat *)", "Bash(head *)", "Bash(tail *)",
+  "Bash(wc *)", "Bash(rg *)", "Bash(grep *)", "Bash(stat *)", "Bash(file *)", "Bash(which *)",
+  "Bash(git status *)", "Bash(git status)", "Bash(git log *)", "Bash(git log)",
+  "Bash(git diff *)", "Bash(git diff)", "Bash(git show *)", "Bash(git branch)",
+  "Bash(git remote -v)", "Bash(git rev-parse *)",
+  "Bash(gh issue view *)", "Bash(gh issue list *)", "Bash(gh pr view *)", "Bash(gh pr list *)",
+  "Bash(gh pr diff *)", "Bash(gh pr checks *)", "Bash(gh run list *)", "Bash(gh run view *)",
+  "Bash(gh repo view *)", "Bash(gh label list *)",
+]
+
 [mcp_servers.raindroptest]
 url = "https://api.raindrop.io/rest/v2/ai/mcp"
 description = "Raindrop.io bookmarks, collections and highlights (cloud)"

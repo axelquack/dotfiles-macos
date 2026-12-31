@@ -1,17 +1,20 @@
 #!/usr/bin/env bash
 # Import OpenCode credentials into Goose (local only — never prints secrets).
 #
-# SuperGrok: copies xAI OAuth tokens from OpenCode auth.json into
-#   ~/.config/goose/xai_oauth/tokens.json
+# SuperGrok: only if OpenCode auth.json has an xAI OAuth credential with access
+#   and refresh tokens, copies them into ~/.config/goose/xai_oauth/tokens.json,
+#   tries to refresh them, and saves refreshed tokens back to both files.
+#   Otherwise warns and skips. This file is separate from Goose's API key stores.
 #   Same OAuth client_id as OpenCode / Grok CLI — subscription, not XAI_API_KEY.
 #
-# Zen / Go / Cohere: copies API keys from OpenCode auth.json into Goose's
-#   keyring JSON blob (service=goose, account=secrets) and secrets.yaml fallback.
+# Zen / Go / Cohere: only reports that API keys found in OpenCode auth.json were
+#   skipped. Use scripts/goose-with-pass.sh for keys mapped in Proton Pass.
 #
 # Usage:
 #   ./scripts/sync-goose-from-opencode.sh
 #
 # Requires an existing OpenCode login (opencode /connect for zen, go, cohere, xai).
+# API keys are no longer written to Goose secrets.yaml or the goose Keychain item.
 set -euo pipefail
 
 OPENCODE_AUTH="${OPENCODE_AUTH:-$HOME/.local/share/opencode/auth.json}"
@@ -151,59 +154,12 @@ def load_keyring_blob() -> dict:
         return {}
 
 if secrets:
-    blob = load_keyring_blob()
-    blob.update(secrets)
-    payload = json.dumps(blob, separators=(",", ":"))
-    # Replace the generic-password item in-place.
-    subprocess.run(
-        ["security", "delete-generic-password", "-s", "goose", "-a", "secrets"],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        check=False,
+    print(
+        "Skipped writing Goose API keys to the keyring and secrets.yaml. "
+        "Use scripts/goose-with-pass.sh so Goose reads mapped keys from pass-cli at runtime. "
+        "Existing secrets.yaml and the goose Keychain item were left unchanged.",
+        file=sys.stderr,
     )
-    subprocess.run(
-        [
-            "security",
-            "add-generic-password",
-            "-s",
-            "goose",
-            "-a",
-            "secrets",
-            "-l",
-            "goose secrets",
-            "-w",
-            payload,
-            "-U",
-        ],
-        check=True,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.PIPE,
-        text=True,
-    )
-    print(f"Stored {len(secrets)} API key(s) in Goose keyring (service=goose)")
-
-    # File fallback (used if GOOSE_DISABLE_KEYRING is set or keyring fails).
-    existing: dict = {}
-    if secrets_path.exists():
-        try:
-            import yaml  # type: ignore
-
-            loaded = yaml.safe_load(secrets_path.read_text()) or {}
-            if isinstance(loaded, dict):
-                existing = loaded
-        except Exception:
-            # Minimal YAML-ish parse: KEY: value
-            for line in secrets_path.read_text().splitlines():
-                if ":" in line and not line.strip().startswith("#"):
-                    k, _, v = line.partition(":")
-                    existing[k.strip()] = v.strip().strip("'\"")
-    existing.update(secrets)
-    lines = [f"{k}: {json.dumps(v)}" for k, v in sorted(existing.items())]
-    tmp = secrets_path.with_suffix(".yaml.tmp")
-    tmp.write_text("\n".join(lines) + "\n")
-    os.replace(tmp, secrets_path)
-    os.chmod(secrets_path, 0o600)
-    print("Wrote Goose secrets.yaml fallback (mode 600)")
 else:
     print("WARN: no OpenCode API keys (opencode / opencode-go / cohere) to import", file=sys.stderr)
 

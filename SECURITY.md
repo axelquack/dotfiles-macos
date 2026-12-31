@@ -34,7 +34,9 @@ Dates are Europe/Berlin, `YYYY-MM-DD`.
 | Vault and item IDs | Local chezmoi config, not this repository |
 | Grok and local tool credentials | `~/.grok/.env` |
 | SSH private keys and full public key lines | Proton Pass, then a local cache under `~/.ssh/` after bootstrap |
-| Generated secret files | `~/.zshrc.local`, filled inject templates |
+| Generated secret files | `~/.zshrc.local`, filled inject templates. `pass-write-zshrc-local.sh` is retired and no longer writes Pass values there |
+| Goose API keys | Proton Pass via `scripts/goose-with-pass.sh` for `COHERE_API_KEY` and `OPENCODE_GO_API_KEY`. `OPENCODE_API_KEY` and `OPENCODE_ZEN_API_KEY` remain in `~/.config/goose/secrets.yaml` (mode 600) and the Goose Keychain item, pending migration to Pass. Neither Goose store held SuperGrok OAuth tokens. Known issue, unrelated to the move to Pass: Goose 1.45.0 gets HTTP 400 from OpenCode Go because the `x-opencode-session` header is missing (under investigation) |
+| LLM API keys for one shell command | Proton Pass via `pass-cli`, through the opt-in `with-ai-key` function and the gitignored `scripts/pass-env-map.local`. macOS Keychain is the fallback. `~/.zshenv` does not source `api-keys.env` |
 | Private host inventory | Gitignored `machine-*.md` and `machine-ssh-hosts.md` |
 | Pass title maps | Gitignored `scripts/pass-*-map.local` |
 | Filled NAS share maps | Gitignored `scripts/smb-hosts.local` |

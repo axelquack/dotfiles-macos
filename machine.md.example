@@ -108,7 +108,7 @@ Folders / device IDs (private):
 | Host keys | Pass **SSH Key — …** items | `~/.ssh/id_ed25519_*` via bootstrap |
 | GitHub key path | Pass `SSH Key — github` | `~/.ssh/id_ed25519_github` |
 | chezmoi.toml vault/item IDs | recreated from `pass-cli … list` | `~/.config/chezmoi/chezmoi.toml` |
-| API keys for CLI | Pass logins (OpenRouter, …) | `~/.zshrc.local` via `pass-write-zshrc-local.sh` |
+| API keys for CLI | Pass logins (OpenRouter, …) | opt-in `with-ai-key`, not `~/.zshrc.local`. `pass-write-zshrc-local.sh` is retired |
 
 See **`docs/secrets-pass.md`**.
 
