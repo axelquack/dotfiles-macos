@@ -24,6 +24,27 @@ Use one heading per change: `## YYYY-MM-DD — title`. Under it, keep only the s
 
 **Why:** stack review Phase 1 item 3; Axel asked on 2026-12-31 to fix everything left from the review.
 
+## 2026-12-31 — All MCP secrets loaded from Proton Pass
+
+### Security
+
+- Axel approved storing the remaining six MCP and API secret names in Proton Pass. All twelve names now load per process through `pass-cli run`.
+- Renamed the former plaintext env files to `.pre-passcli-2026-12-31` (mode 600) and removed the loader's plaintext fallback. The remaining two `~/.cursor/mcp.json` literal headers now use env references.
+- Extended `scripts/mcp-refs.env.example` with placeholder references.
+
+**Why:** Keep plaintext MCP tokens out of every launch path.
+
+## 2026-12-31 — pass-cli per-process MCP secrets
+
+### Changed
+
+- Added `scripts/mcp-pass-env.sh`, which loads covered MCP tokens per process from Proton Pass through `pass-cli run` and a local references file. Gap names without a Pass item are still read per process from the legacy mode-600 env files.
+- Added `scripts/grok-pass-wrapper.sh`, `scripts/grok-build-with-pass.sh`, `scripts/opencode-launch-acp-with-env.sh` and `scripts/mcp-refs.env.example`.
+- `dot_zshenv` no longer sources `~/.config/opencode/.env` into every shell. This builds on the branch of PR #30.
+- Documented the setup in `docs/secrets-pass.md`.
+
+**Why:** Plaintext MCP tokens were loaded into every shell. Per-process loading keeps them out of the global environment.
+
 ## 2026-12-31 — Document Goose keys moved to Proton Pass
 
 ### Changed

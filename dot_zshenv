@@ -22,14 +22,6 @@ export PAGER="less"
 # Sourced here so cargo binaries are available in all Zsh sessions (not just interactive).
 [[ -f "$HOME/.cargo/env" ]] && . "$HOME/.cargo/env"
 
-# OpenCode MCP tokens (HA, SearXNG, Playwright, Penpot, Raindrop)
-if [ -f "$HOME/.config/opencode/.env" ]; then
-  set -a
-  # shellcheck disable=SC1090
-  . "$HOME/.config/opencode/.env"
-  set +a
-fi
-
 # just: fall back to the global justfile for unknown local recipes.
 # Sourced here so non-interactive zsh (`zsh -c`, tools, agents) gets it too.
 # The function is cheap; work happens only when `just` is invoked.

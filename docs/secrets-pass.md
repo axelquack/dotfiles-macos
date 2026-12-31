@@ -145,7 +145,7 @@ cp scripts/pass-ssh-key-map.example scripts/pass-ssh-key-map.local
 
 ### Grok TUI (`~/.grok/config.toml`)
 
-Policy file is chezmoi-managed (`dot_grok/config.toml.tmpl`). Default model is `grok-4.7` and default reasoning effort is `medium`. MCP **tokens** stay in local `~/.grok/.env` (never git). The optional Home Assistant MCP URL belongs in **local** `~/.config/chezmoi/chezmoi.toml` `[data]`:
+Policy file is chezmoi-managed (`dot_grok/config.toml.tmpl`). Default model is `grok-4.7` and default reasoning effort is `medium`. MCP **tokens** are loaded per process from Proton Pass (see below; never git). The optional Home Assistant MCP URL belongs in **local** `~/.config/chezmoi/chezmoi.toml` `[data]`:
 
 ```toml
 grok_homeassistant_mcp_url = "http://HOMEASSISTANT_HOST/api/mcp"
@@ -154,9 +154,28 @@ grok_twenty_mcp_url        = "http://TWENTY_HOST:3000/mcp"
 
 Omit a key on a machine that does not use that server.
 
-**Twenty CRM MCP (added 2026-11-17).** The template renders `[mcp_servers.twenty]` only when `grok_twenty_mcp_url` is set. It sends `Authorization = "Bearer ${MCP_TWENTY_AUTH_TOKEN}"`. The token is a Twenty API key bound to a custom read-only role (read all records; no update, delete, settings, tools, or user/agent assignment). It is created server-side, never in the browser, and stored in Pass as a login item (key in the password field). Map it locally in `scripts/pass-env-map.local` as `<Pass title>|MCP_TWENTY_AUTH_TOKEN|password` and write it to `~/.grok/.env` (mode 600). The key expires after 90 days; rotate it the same way and update Pass, `~/.grok/.env`, and Cursor.
+**Twenty CRM MCP (added 2026-11-17).** The template renders `[mcp_servers.twenty]` only when `grok_twenty_mcp_url` is set. It sends `Authorization = "Bearer ${MCP_TWENTY_AUTH_TOKEN}"`. The token is a Twenty API key bound to a custom read-only role (read all records; no update, delete, settings, tools, or user/agent assignment). It is created server-side, never in the browser, and stored in Pass as a login item (key in the password field). Map it locally in `scripts/pass-env-map.local` as `<Pass title>|MCP_TWENTY_AUTH_TOKEN|password` . The key expires after 90 days; when Axel rotates it, update Pass. Grok and Cursor read it from there.
 
-**Cursor (`~/.cursor/mcp.json`) is not chezmoi-managed.** Cursor supports `${env:NAME}` in `url` and `headers`, but `envFile` works only for stdio servers, and a Dock-launched Cursor does not inherit the zsh environment. So remote MCP entries in the local `mcp.json` hold the bearer value directly; keep that file at mode 600 and never copy it into this repo. Fill it from Pass without printing the token, e.g. `TW=$(pass-cli item view --vault-name VAULT --item-title "TITLE" --field password) jq '.mcpServers.twenty = {url: "http://TWENTY_HOST:3000/mcp", headers: {Authorization: ("Bearer " + env.TW)}}'` into a temp file, then replace `mcp.json`. Check with `cursor-agent mcp list`. Auth for Grok itself is `grok login` (OAuth), not `XAI_API_KEY`. The template does not include Zapier, Penpot, Agent Zero or Elgato MCP servers.
+**Cursor (`~/.cursor/mcp.json`) is not chezmoi-managed.** Cursor supports `${env:NAME}` in `url` and `headers`, but `envFile` works only for stdio servers, and a Dock-launched Cursor does not inherit the zsh environment. Until 2026-12-31 remote MCP entries in the local `mcp.json` held the bearer value directly (see the pass-cli section below for the current setup); keep that file at mode 600 and never copy it into this repo. Fill it from Pass without printing the token, e.g. `TW=$(pass-cli item view --vault-name VAULT --item-title "TITLE" --field password) jq '.mcpServers.twenty = {url: "http://TWENTY_HOST:3000/mcp", headers: {Authorization: ("Bearer " + env.TW)}}'` into a temp file, then replace `mcp.json`. Check with `cursor-agent mcp list`. Auth for Grok itself is `grok login` (OAuth), not `XAI_API_KEY`. The template does not include Zapier, Penpot, Agent Zero or Elgato MCP servers.
+
+### pass-cli per-process MCP secrets (2026-12-31)
+
+Approved by Axel at 16:30 CET: "Yes, Mara ports items 5-7 to pass-cli". Covered MCP tokens are loaded per process from Proton Pass CLI instead of from global shell startup. Names only below.
+
+**Loader.** `scripts/mcp-pass-env.sh` is installed as `~/.local/libexec/mcp-pass-env.sh`. Usage: `mcp-pass-env.sh <command> [args...]`.
+
+- All twelve names come from `pass://` references in the local `~/.config/pass-cli/mcp-refs.env` (mode 600, references only) through `pass-cli run`: `HOMEASSISTANT_MCP_TOKEN`, `CONTEXT7_API_KEY`, `MCP_SEARXNG_AUTH_TOKEN`, `SEARXNG_MCP_TOKEN`, `PENPOT_MCP_TOKEN`, `MCP_TWENTY_AUTH_TOKEN`, `RAINDROP_MCP_TOKEN`, `AGENTZERO_MCP_TOKEN`, `OPENCODE_GO_API_KEY`, `MCP_PLAYWRIGHT_AUTH_TOKEN`, `PLAYWRIGHT_MCP_TOKEN`, `PENPOT_OLARES_MCP_TOKEN`. See `scripts/mcp-refs.env.example`. The same new mappings are recorded in the gitignored `scripts/pass-env-map.local`.
+- On 2026-12-31 at 17:46 CET, Axel gave a one-time approval to store the six previously missing names in Proton Pass. An existing matching OpenCode field is reused for `OPENCODE_GO_API_KEY`; the others are hidden fields in a new custom item, and the two Playwright names share one field.
+- The former plaintext files were renamed to `~/.grok/.env.pre-passcli-2026-12-31` and `~/.config/opencode/.env.pre-passcli-2026-12-31` (mode 600). They are not loaded. Delete them only after Axel confirms.
+- The loader has no plaintext fallback. If `pass-cli` is missing or fails (for example a logged-out session), the launch fails. Axel signs in to Pass again if needed.
+
+**Callers.**
+
+- `~/.grok/bin/grok` is a wrapper (`scripts/grok-pass-wrapper.sh`) around the original symlink, kept as `~/.grok/bin/grok.symlink-pre-passcli-2026-12-31`. Herdr panes start `grok` from `~/.grok/bin`, so new pane launches use the wrapper. A Grok update may replace the wrapper with a symlink again; reinstall it with `cp scripts/grok-pass-wrapper.sh ~/.grok/bin/grok`. Running panes keep their old environment until restarted.
+- `~/.config/opencode/launch-acp-with-env.sh` (`scripts/opencode-launch-acp-with-env.sh`) calls the loader instead of sourcing the legacy files.
+- Grok Build desktop (the Cursor-based app, `~/.cursor/mcp.json`): `homeassistant`, `searxng-haumea`, `twenty`, `raindroptest` and `playwright-haumea` all use `Bearer ` env references. Start the app with `~/.local/bin/grok-build-with-pass` (`scripts/grok-build-with-pass.sh`) after quitting it; a Dock launch does not get the variables, and those five servers then fail to connect. `cursor-agent` from a terminal needs `~/.local/libexec/mcp-pass-env.sh cursor-agent ...`.
+
+**Global startup.** `~/.zshenv` no longer sources `~/.config/opencode/.env`, and `~/.zshrc.local` (not chezmoi-managed) no longer sources `~/.grok/.env`. Fresh shells no longer carry these variables. Tools that relied on the global variables and have no wrapper, such as a bare `opencode` or Goose started from a shell, no longer see them.
 
 ### Goose
 
