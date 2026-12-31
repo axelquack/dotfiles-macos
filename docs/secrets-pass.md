@@ -184,9 +184,13 @@ Approved by Axel at 16:30 CET: "Yes, Mara ports items 5-7 to pass-cli". Covered 
 - `COHERE_API_KEY` and `OPENCODE_GO_API_KEY` come from Proton Pass through `scripts/goose-with-pass.sh` and the gitignored `scripts/pass-env-map.local`. Both were removed from `~/.config/goose/secrets.yaml` and the Goose Keychain item (`service=goose`, `account=secrets`).
 - `OPENCODE_API_KEY` and `OPENCODE_ZEN_API_KEY` are still in Goose's own store (`secrets.yaml`, mode 600, and the Goose Keychain item) and are pending migration to Pass.
 - Neither of those Goose stores held SuperGrok OAuth tokens.
-- Known issue, unrelated to the switch: Goose 1.45.0 gets HTTP 400 from OpenCode Go because the `x-opencode-session` header is missing. This is under investigation.
+- The previous HTTP 400 issue with OpenCode Go no longer occurs on Goose 1.63.0.
 
 `scripts/sync-goose-from-opencode.sh` reads OpenCode's legacy `auth.json`. If that file contains an xAI OAuth credential with both access and refresh tokens, the script copies them into the separate file `~/.config/goose/xai_oauth/tokens.json` (mode 600), tries to refresh them, and saves refreshed tokens back to that file and to OpenCode `auth.json`. Otherwise it warns and skips the import. It no longer copies or writes API keys to `secrets.yaml` or the Goose Keychain item; it only warns that it skipped them.
+
+**Versions (2026-12-31):** Goose CLI `~/.local/bin/goose` is 1.63.0, upgraded from 1.45.0 using the official Goose GitHub release. Goose Desktop is also 1.63.0. The previous CLI binary is backed up outside this repository at `~/.local/bin/goose.1.45.0.bak`.
+
+Goose 1.45.0 got HTTP 400 from OpenCode Go because the `x-opencode-session` header was missing. On Goose 1.63.0, the custom providers `oc_go` and `oc_go_qwen` send the current session ID as `x-opencode-session` through `"session_id_header_override": "x-opencode-session"` (supported since 1.51.0). Without `session_id_header_override`, a custom provider does not send `x-opencode-session`; upgrading alone does not add it. The static fallback was removed because both the CLI and Desktop run 1.63.0. Keep `session_id_header_override`. One-shot tests through `scripts/goose-with-pass.sh` succeeded for `oc_go`, `oc_go_qwen` and `cohere_oai`. Isolated tests of `oc_go` and `oc_go_qwen` also succeeded without the static header. Live chezmoi-managed provider files lose that header on the next `chezmoi apply` after this change is merged.
 
 ### Optional `pass-cli inject`
 

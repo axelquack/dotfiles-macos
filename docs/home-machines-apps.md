@@ -414,7 +414,7 @@ Canonical steps: [himalaya.md](./himalaya.md). Mailbox inventory stays in a priv
 - `COHERE_API_KEY` and `OPENCODE_GO_API_KEY` come from Proton Pass through `scripts/goose-with-pass.sh` and the gitignored `scripts/pass-env-map.local`. Both were removed from `~/.config/goose/secrets.yaml` and the Goose Keychain item (`service=goose`, `account=secrets`).
 - `OPENCODE_API_KEY` and `OPENCODE_ZEN_API_KEY` are still in Goose's own store (`secrets.yaml`, mode 600, and the Goose Keychain item) and are pending migration to Pass.
 - Neither of those Goose stores held SuperGrok OAuth tokens.
-- Known issue, unrelated to the switch: Goose 1.45.0 gets HTTP 400 from OpenCode Go because the `x-opencode-session` header is missing. This is under investigation.
+- The previous HTTP 400 issue with OpenCode Go no longer occurs on Goose 1.63.0.
 
 `scripts/sync-goose-from-opencode.sh` reads OpenCode's legacy `auth.json`. If that file contains an xAI OAuth credential with both access and refresh tokens, the script copies them into the separate file `~/.config/goose/xai_oauth/tokens.json` (mode 600), tries to refresh them, and saves refreshed tokens back to that file and to OpenCode `auth.json`. Otherwise it warns and skips the import. It no longer copies or writes API keys to `secrets.yaml` or the Goose Keychain item; it only warns that it skipped them. To try this import after an OpenCode re-login (`/connect xai`):
 
@@ -422,13 +422,17 @@ Canonical steps: [himalaya.md](./himalaya.md). Mailbox inventory stays in a priv
 ./scripts/sync-goose-from-opencode.sh
 ```
 
+**Versions (2026-12-31):** Goose CLI `~/.local/bin/goose` is 1.63.0, upgraded from 1.45.0 using the official Goose GitHub release. Goose Desktop is also 1.63.0. The previous CLI binary is backed up outside this repository at `~/.local/bin/goose.1.45.0.bak`.
+
+Goose 1.45.0 got HTTP 400 from OpenCode Go because the `x-opencode-session` header was missing. On Goose 1.63.0, the custom providers `oc_go` and `oc_go_qwen` send the current session ID as `x-opencode-session` through `"session_id_header_override": "x-opencode-session"` (supported since 1.51.0). Without `session_id_header_override`, a custom provider does not send `x-opencode-session`; upgrading alone does not add it. The static fallback was removed because both the CLI and Desktop run 1.63.0. Keep `session_id_header_override`. One-shot tests through `scripts/goose-with-pass.sh` succeeded for `oc_go`, `oc_go_qwen` and `cohere_oai`. Isolated tests of `oc_go` and `oc_go_qwen` also succeeded without the static header. Live chezmoi-managed provider files lose that header on the next `chezmoi apply` after this change is merged.
+
 #### OpenCode Go session header
 
 The custom providers `oc_go` (OpenAI-compatible) and `oc_go_qwen` (Anthropic Messages) must send `x-opencode-session`. OpenCode Go rejects requests without it with HTTP 400 and asks for a stable ID per conversation for routing and prompt caching.
 
 - Goose 1.51.0 and later: `"session_id_header_override": "x-opencode-session"` sends the current Goose session ID. Goose 1.53.0 and later also preserve the session context across the reply lifecycle.
-- Older Goose versions, including 1.45.0: ignore `session_id_header_override` and send the static `headers` value. This is only a temporary workaround because every conversation using that provider shares one ID.
-- After upgrading all Goose installations that share the config (CLI and Desktop), remove the static `headers` entry and keep `session_id_header_override`.
+- Older Goose versions, including 1.45.0: ignore `session_id_header_override`. They previously sent a static fallback from `headers`, which shared one ID across every conversation using that provider. That fallback has been removed, so these providers require Goose 1.51.0 or later.
+- Both the CLI and Desktop are on 1.63.0. The static `x-opencode-session` entry in `headers` was removed; `session_id_header_override` remains.
 - Upgrading alone fixes only Goose's built-in `opencode_go` provider; the custom providers still need `session_id_header_override`. Existing Goose processes must be restarted to load changed provider config.
 
 #### Desktop “Configuration Error” / missing provider
@@ -887,7 +891,7 @@ Or paste keys once in **Settings → AI → LLM Providers** so Keychain is owned
 
 The Obsidian Agent Client plugin calls `~/.config/codex/launch-acp-with-env.sh` and `~/.config/mistral-vibe/launch-acp-with-env.sh`. Both already load the key with `pass-cli` first, using the gitignored `scripts/pass-env-map.local`, and fall back to the Keychain. They are not chezmoi-managed, so they are not copied into this repo. Zed's `agent_servers` does not call either launcher.
 
-`scripts/goose-with-pass.sh` starts Goose with `COHERE_API_KEY` and `OPENCODE_GO_API_KEY` from `pass-cli`, for that process only. Goose reads provider environment variables before its own store. `OPENCODE_API_KEY` and `OPENCODE_ZEN_API_KEY` remain in `~/.config/goose/secrets.yaml` and the `goose` Keychain item, pending migration to Pass. Neither of those stores held SuperGrok OAuth tokens. Known issue, unrelated to the switch: Goose 1.45.0 gets HTTP 400 from OpenCode Go because the `x-opencode-session` header is missing. If OpenCode's legacy `auth.json` has an xAI OAuth credential, `scripts/sync-goose-from-opencode.sh` copies it to `~/.config/goose/xai_oauth/tokens.json` and tries to refresh it; otherwise it skips the import. The script no longer writes API keys to Goose's `secrets.yaml` or Keychain item.
+`scripts/goose-with-pass.sh` starts Goose with `COHERE_API_KEY` and `OPENCODE_GO_API_KEY` from `pass-cli`, for that process only. Goose reads provider environment variables before its own store. `OPENCODE_API_KEY` and `OPENCODE_ZEN_API_KEY` remain in `~/.config/goose/secrets.yaml` and the `goose` Keychain item, pending migration to Pass. Neither of those stores held SuperGrok OAuth tokens. Goose 1.45.0 got HTTP 400 from OpenCode Go because the `x-opencode-session` header was missing; Goose 1.63.0 sends it through `session_id_header_override`. If OpenCode's legacy `auth.json` has an xAI OAuth credential, `scripts/sync-goose-from-opencode.sh` copies it to `~/.config/goose/xai_oauth/tokens.json` and tries to refresh it; otherwise it skips the import. The script no longer writes API keys to Goose's `secrets.yaml` or Keychain item.
 
 `~/.zshenv` does not load `~/.config/zed/api-keys.env`. That file must not be sourced from global shell startup. A command that still needs one of these variables should use `with-ai-key`.
 
