@@ -422,6 +422,15 @@ Canonical steps: [himalaya.md](./himalaya.md). Mailbox inventory stays in a priv
 ./scripts/sync-goose-from-opencode.sh
 ```
 
+#### OpenCode Go session header
+
+The custom providers `oc_go` (OpenAI-compatible) and `oc_go_qwen` (Anthropic Messages) must send `x-opencode-session`. OpenCode Go rejects requests without it with HTTP 400 and asks for a stable ID per conversation for routing and prompt caching.
+
+- Goose 1.51.0 and later: `"session_id_header_override": "x-opencode-session"` sends the current Goose session ID. Goose 1.53.0 and later also preserve the session context across the reply lifecycle.
+- Older Goose versions, including 1.45.0: ignore `session_id_header_override` and send the static `headers` value. This is only a temporary workaround because every conversation using that provider shares one ID.
+- After upgrading all Goose installations that share the config (CLI and Desktop), remove the static `headers` entry and keep `session_id_header_override`.
+- Upgrading alone fixes only Goose's built-in `opencode_go` provider; the custom providers still need `session_id_header_override`. Existing Goose processes must be restarted to load changed provider config.
+
 #### Desktop “Configuration Error” / missing provider
 
 | Symptom | Likely cause | Fix |
@@ -863,12 +872,12 @@ Zed does **not** store API keys in `settings.json` (keychain + env vars only). B
 
 | File / tool | Role |
 |-------------|------|
-| `~/.config/zed/api-keys.env` | mode **600**; `export ANTHROPIC_API_KEY=…` etc. (local only, never commit) |
-| `~/.config/zed/launch-zed-with-keys.sh` → `~/.local/bin/zed-with-keys` | sources `api-keys.env` (+ Keychain fallback) then runs `/Applications/Zed.app/Contents/MacOS/zed` |
+| `~/.config/zed/api-keys.env` | removed on 2026-12-31; keys now come from Keychain only |
+| `~/.config/zed/launch-zed-with-keys.sh` → `~/.local/bin/zed-with-keys` | reads the keys from Keychain at runtime, exports them only to the Zed process, then runs `/Applications/Zed.app/Contents/MacOS/zed` |
 | Keychain | Internet password `server=<api_url>`, `account=Bearer` (what the Settings UI writes) |
 | `with-ai-key` in `dot_zshrc` | Opt-in shell function. `with-ai-key OPENAI_API_KEY command ...` reads Proton Pass first, using the gitignored `scripts/pass-env-map.local` map, and sets the named variable only for that command. The macOS Keychain is the fallback when `pass-cli` is missing, fails, or has no mapping. It exports nothing into the shell. `ANTHROPIC_AUTH_TOKEN` uses the OpenRouter map entry. |
 
-Dock/`open -a Zed` does **not** load `api-keys.env`. Prefer:
+Since 2026-12-31 the LaunchAgent `com.axelquack.zed-api-keys` is disabled, so Dock/`open -a Zed` gets no keys from the launchd environment. See [runbooks/launchd-api-keys.md](runbooks/launchd-api-keys.md). Prefer:
 
 ```bash
 zed-with-keys

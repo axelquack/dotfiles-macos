@@ -15,6 +15,15 @@ Group bullets under the categories that apply: Added, Changed, Deprecated, Remov
 
 Use one heading per change: `## YYYY-MM-DD — title`. Under it, keep only the subsections that have items. End with a Why line.
 
+## 2026-12-31 — Read-only command allowlist for Grok CLI
+
+### Added
+
+- [`dot_grok/config.toml.tmpl`](dot_grok/config.toml.tmpl): `[permission] allow` list of read-only commands (file listing and reading, search, git and gh reads) so read-only inspection never prompts in ask or auto mode. Deny rules and the global hook still win.
+- [`docs/grok-permissions.md`](docs/grok-permissions.md): how deny, allow and the protected-path hold interact, and why always-approve panes can still block.
+
+**Why:** stack review Phase 1 item 3; Axel asked on 2026-12-31 to fix everything left from the review.
+
 ## 2026-12-31 — All MCP secrets loaded from Proton Pass
 
 ### Security
@@ -70,6 +79,45 @@ Use one heading per change: `## YYYY-MM-DD — title`. Under it, keep only the s
 - docs/home-machines-apps.md and SECURITY.md describe the opt-in Keychain lookup and name variables only.
 
 **Why:** Global startup was putting OPENAI_API_KEY, MISTRAL_API_KEY and OPENROUTER_API_KEY into every zsh and its child processes.
+
+## 2026-12-31 — Related secret-file permission fixes
+
+### Security
+
+- Mode 600 set on three local secret files, including the local Proton Pass mapping file.
+- One old env backup deleted. Four empty API key entries removed from the serif-sdb-bounce LaunchAgent plist, with a backup kept; the job stayed unloaded.
+- One more env backup is still to be deleted.
+
+**Why:** Sven's quick fixes, approved by Axel at 16:30 on 2026-12-31.
+
+## 2026-12-31 — Launchers read LLM API keys from Proton Pass first
+
+### Changed
+
+- The Zed, Codex ACP and Mistral Vibe ACP launchers try Proton Pass CLI first and fall back to Keychain. `OPENAI_API_KEY`, `MISTRAL_API_KEY` and `OPENROUTER_API_KEY` come from Proton Pass. `ANTHROPIC_API_KEY` stays on Keychain because its mapped field is empty.
+- Documented in docs/runbooks/launchd-api-keys.md.
+
+**Why:** Axel made Proton Pass CLI the primary store for these keys on 2026-12-31, with Keychain as fallback.
+
+## 2026-12-31 — LLM API keys removed from the launchd GUI environment
+
+### Security
+
+- Disabled LaunchAgent `com.axelquack.zed-api-keys` (plist kept, plus a backup copy) and unset `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `MISTRAL_API_KEY` and `OPENROUTER_API_KEY` in the launchd GUI environment.
+- `zed-with-keys` now reads those keys from Keychain at runtime and exports them only to the Zed process it starts.
+- Removed the plaintext key files used by the old launcher and the two key lines in the machine-local shell file. Keychain is the only store.
+- Documented in docs/runbooks/launchd-api-keys.md, with rollback.
+
+**Why:** GUI apps started by launchd inherited the keys. Approved by Axel on 2026-12-31.
+
+## 2026-12-31 — Send OpenCode Go session header from Goose
+
+### Fixed
+
+- dot_config/goose/custom_providers/oc_go.json and oc_go_qwen.json: added the required x-opencode-session header. Goose 1.51.0 and later send the current Goose session ID through session_id_header_override; older versions ignore that field and send the static fallback in headers.
+- docs/home-machines-apps.md: documented the transitional configuration and cleanup after upgrading.
+
+**Why:** OpenCode Go rejects requests without x-opencode-session with HTTP 400. Upgrading Goose alone fixes only its built-in opencode_go provider.
 
 ## 2026-12-31 — Scheduled encrypted Obsidian vault backup
 
