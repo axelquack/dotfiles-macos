@@ -15,6 +15,17 @@ Group bullets under the categories that apply: Added, Changed, Deprecated, Remov
 
 Use one heading per change: `## YYYY-MM-DD — title`. Under it, keep only the subsections that have items. End with a Why line.
 
+## 2026-12-31 — LLM API keys removed from the launchd GUI environment
+
+### Security
+
+- Disabled LaunchAgent `com.axelquack.zed-api-keys` (plist kept, plus a backup copy) and unset `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `MISTRAL_API_KEY` and `OPENROUTER_API_KEY` in the launchd GUI environment.
+- `zed-with-keys` now reads those keys from Keychain at runtime and exports them only to the Zed process it starts.
+- Removed the plaintext key files used by the old launcher and the two key lines in the machine-local shell file. Keychain is the only store.
+- Documented in docs/runbooks/launchd-api-keys.md, with rollback.
+
+**Why:** GUI apps started by launchd inherited the keys. Approved by Axel on 2026-12-31.
+
 ## 2026-12-31 — Scheduled encrypted Obsidian vault backup
 
 ### Added
