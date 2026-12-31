@@ -305,6 +305,42 @@ if command -v chezmoi >/dev/null 2>&1; then
   unset _tq_wrap
 fi
 
+# Opt-in LLM key for one command. Does not export into the shell.
+# Usage: with-ai-key OPENAI_API_KEY command [args...]
+# Reads the macOS Keychain internet password: server=<api_url>, account=Bearer.
+with-ai-key() {
+  if (( $# < 2 )); then
+    print -u2 'usage: with-ai-key VAR command [args...]'
+    return 2
+  fi
+  local var="$1"
+  shift
+  local server=""
+  case "$var" in
+    ANTHROPIC_API_KEY) server="https://api.anthropic.com" ;;
+    OPENAI_API_KEY) server="https://api.openai.com/v1" ;;
+    DEEPSEEK_API_KEY) server="https://api.deepseek.com/v1" ;;
+    MISTRAL_API_KEY) server="https://codestral.mistral.ai" ;;
+    OPENROUTER_API_KEY) server="https://openrouter.ai/api/v1" ;;
+    ANTHROPIC_AUTH_TOKEN) server="https://openrouter.ai/api/v1" ;;
+    *)
+      print -u2 'with-ai-key: unsupported variable name'
+      return 2
+      ;;
+  esac
+  local key=""
+  key="$(/usr/bin/security find-internet-password -s "$server" -a "Bearer" -w 2>/dev/null)" || true
+  if [[ -z "$key" ]]; then
+    print -u2 "with-ai-key: no Keychain item for $var"
+    unset key
+    return 1
+  fi
+  /usr/bin/env "$var=$key" "$@"
+  local rc=$?
+  unset key
+  return "$rc"
+}
+
 # Machine-local overrides (API keys, Grok env, one-off PATH).
 # NOT managed by chezmoi — create ~/.zshrc.local on each machine as needed.
 # Keeps secrets out of the dotfiles repo and stops "has changed since last wrote" prompts.

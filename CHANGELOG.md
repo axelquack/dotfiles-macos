@@ -15,6 +15,19 @@ Group bullets under the categories that apply: Added, Changed, Deprecated, Remov
 
 Use one heading per change: `## YYYY-MM-DD — title`. Under it, keep only the subsections that have items. End with a Why line.
 
+## 2026-12-31 — Stop loading LLM API keys from global zsh startup
+
+### Security
+
+- dot_zshenv does not source the local Zed API key file. The chezmoi source already omitted that block; the live file on the primary Mac still sourced it and was edited by hand.
+- Added opt-in with-ai-key in dot_zshrc. It reads one Keychain internet password for one command and does not export the key into the shell.
+
+### Changed
+
+- docs/home-machines-apps.md and SECURITY.md describe the opt-in Keychain lookup and name variables only.
+
+**Why:** Global startup was putting OPENAI_API_KEY, MISTRAL_API_KEY and OPENROUTER_API_KEY into every zsh and its child processes.
+
 ## 2026-12-31 — Scheduled encrypted Obsidian vault backup
 
 ### Added

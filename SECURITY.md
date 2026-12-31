@@ -35,6 +35,7 @@ Dates are Europe/Berlin, `YYYY-MM-DD`.
 | Grok and local tool credentials | `~/.grok/.env` |
 | SSH private keys and full public key lines | Proton Pass, then a local cache under `~/.ssh/` after bootstrap |
 | Generated secret files | `~/.zshrc.local`, filled inject templates |
+| LLM API keys for one shell command | macOS Keychain, via the opt-in `with-ai-key` function. `~/.zshenv` does not source `api-keys.env` |
 | Private host inventory | Gitignored `machine-*.md` and `machine-ssh-hosts.md` |
 | Pass title maps | Gitignored `scripts/pass-*-map.local` |
 | Filled NAS share maps | Gitignored `scripts/smb-hosts.local` |
