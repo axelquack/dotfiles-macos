@@ -20,7 +20,7 @@ Use one heading per change: `## YYYY-MM-DD — title`. Under it, keep only the s
 ### Security
 
 - dot_zshenv does not source the local Zed API key file. The chezmoi source already omitted that block; the live file on the primary Mac still sourced it and was edited by hand.
-- Added opt-in with-ai-key in dot_zshrc. It reads one Keychain internet password for one command and does not export the key into the shell.
+- Added opt-in with-ai-key in dot_zshrc. It reads Proton Pass first through pass-cli and the gitignored scripts/pass-env-map.local, and falls back to the macOS Keychain when pass-cli is missing, fails, or has no mapping. It sets the variable only for that command and does not export it into the shell.
 
 ### Changed
 

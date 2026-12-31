@@ -307,7 +307,9 @@ fi
 
 # Opt-in LLM key for one command. Does not export into the shell.
 # Usage: with-ai-key OPENAI_API_KEY command [args...]
-# Reads the macOS Keychain internet password: server=<api_url>, account=Bearer.
+# Proton Pass CLI is primary. The mapping is the gitignored scripts/pass-env-map.local
+# (Pass_item_title|ENV_VAR|field1[|field2|...]). macOS Keychain is the fallback when
+# pass-cli is missing, fails, or the map has no entry for that variable.
 with-ai-key() {
   if (( $# < 2 )); then
     print -u2 'usage: with-ai-key VAR command [args...]'
@@ -321,24 +323,87 @@ with-ai-key() {
     OPENAI_API_KEY) server="https://api.openai.com/v1" ;;
     DEEPSEEK_API_KEY) server="https://api.deepseek.com/v1" ;;
     MISTRAL_API_KEY) server="https://codestral.mistral.ai" ;;
-    OPENROUTER_API_KEY) server="https://openrouter.ai/api/v1" ;;
-    ANTHROPIC_AUTH_TOKEN) server="https://openrouter.ai/api/v1" ;;
+    OPENROUTER_API_KEY|ANTHROPIC_AUTH_TOKEN) server="https://openrouter.ai/api/v1" ;;
     *)
       print -u2 'with-ai-key: unsupported variable name'
       return 2
       ;;
   esac
+
+  local lookup="$var"
+  [[ "$var" == "ANTHROPIC_AUTH_TOKEN" ]] && lookup="OPENROUTER_API_KEY"
+
+  local map=""
+  if command -v chezmoi >/dev/null 2>&1; then
+    map="$(chezmoi source-path 2>/dev/null)/scripts/pass-env-map.local"
+  fi
+  if [[ ! -f "$map" ]]; then
+    map="$HOME/Developer/Projects/dotfiles-macos/scripts/pass-env-map.local"
+  fi
+
+  local title="" fields=""
+  if [[ -r "$map" ]]; then
+    local line
+    while IFS= read -r line || [[ -n "$line" ]]; do
+      [[ "$line" == \#* || -z "${line// }" ]] && continue
+      local -a parts
+      parts=("${(@s:|:)line}")
+      if [[ "${parts[2]}" == "$lookup" ]]; then
+        title="${parts[1]}"
+        fields="${(j:|:)parts[3,-1]}"
+        break
+      fi
+    done < "$map"
+  fi
+
+  local vault="${PASS_VAULT:-Personal}"
+  if [[ -z "$title" ]]; then
+    print -u2 "with-ai-key: no Pass mapping for ${lookup}; falling back to Keychain"
+  elif ! command -v pass-cli >/dev/null 2>&1; then
+    print -u2 'with-ai-key: pass-cli not found; falling back to Keychain'
+  else
+    local field ref enc_title enc_field
+    local -a field_list
+    field_list=("${(@s:|:)fields}")
+    enc_title="$(_with_ai_key_urlencode "$title")"
+    for field in "${field_list[@]}"; do
+      [[ -z "$field" ]] && continue
+      enc_field="$(_with_ai_key_urlencode "$field")"
+      ref="pass://${vault}/${enc_title}/${enc_field}"
+      if /usr/bin/env "${var}=${ref}" pass-cli run -- /bin/sh -c '[ -n "$'"$var"'" ]' >/dev/null 2>&1; then
+        /usr/bin/env "${var}=${ref}" pass-cli run -- "$@"
+        return $?
+      fi
+    done
+    print -u2 "with-ai-key: pass-cli could not read ${lookup}; falling back to Keychain"
+  fi
+
   local key=""
   key="$(/usr/bin/security find-internet-password -s "$server" -a "Bearer" -w 2>/dev/null)" || true
   if [[ -z "$key" ]]; then
-    print -u2 "with-ai-key: no Keychain item for $var"
+    print -u2 "with-ai-key: no Keychain item for ${var}"
     unset key
     return 1
   fi
-  /usr/bin/env "$var=$key" "$@"
+  /usr/bin/env "${var}=${key}" "$@"
   local rc=$?
   unset key
   return "$rc"
+}
+
+_with_ai_key_urlencode() {
+  local s="$1" out="" c hex
+  local i
+  for (( i = 1; i <= ${#s}; i++ )); do
+    c="${s[i]}"
+    if [[ "$c" == [a-zA-Z0-9.~_-] ]]; then
+      out+="$c"
+    else
+      printf -v hex '%%%02X' "'$c"
+      out+="$hex"
+    fi
+  done
+  print -r -- "$out"
 }
 
 # Machine-local overrides (API keys, Grok env, one-off PATH).

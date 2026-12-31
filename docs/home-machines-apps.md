@@ -861,7 +861,7 @@ Zed does **not** store API keys in `settings.json` (keychain + env vars only). B
 | `~/.config/zed/api-keys.env` | mode **600**; `export ANTHROPIC_API_KEY=…` etc. (local only, never commit) |
 | `~/.config/zed/launch-zed-with-keys.sh` → `~/.local/bin/zed-with-keys` | sources `api-keys.env` (+ Keychain fallback) then runs `/Applications/Zed.app/Contents/MacOS/zed` |
 | Keychain | Internet password `server=<api_url>`, `account=Bearer` (what the Settings UI writes) |
-| `with-ai-key` in `dot_zshrc` | Opt-in shell function. `with-ai-key OPENAI_API_KEY command ...` reads that one Keychain item and sets the named variable only for that command. It exports nothing into the shell. Supported names: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `DEEPSEEK_API_KEY`, `MISTRAL_API_KEY`, `OPENROUTER_API_KEY`, and `ANTHROPIC_AUTH_TOKEN` (OpenRouter item). |
+| `with-ai-key` in `dot_zshrc` | Opt-in shell function. `with-ai-key OPENAI_API_KEY command ...` reads Proton Pass first, using the gitignored `scripts/pass-env-map.local` map, and sets the named variable only for that command. The macOS Keychain is the fallback when `pass-cli` is missing, fails, or has no mapping. It exports nothing into the shell. `ANTHROPIC_AUTH_TOKEN` uses the OpenRouter map entry. |
 
 Dock/`open -a Zed` does **not** load `api-keys.env`. Prefer:
 
