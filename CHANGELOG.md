@@ -59,6 +59,36 @@ Use one heading per change: `## YYYY-MM-DD — title`. Under it, keep only the s
 
 **Why:** Global startup was putting OPENAI_API_KEY, MISTRAL_API_KEY and OPENROUTER_API_KEY into every zsh and its child processes.
 
+## 2026-12-31 — Related secret-file permission fixes
+
+### Security
+
+- Mode 600 set on three local secret files, including the local Proton Pass mapping file.
+- One old env backup deleted. Four empty API key entries removed from the serif-sdb-bounce LaunchAgent plist, with a backup kept; the job stayed unloaded.
+- One more env backup is still to be deleted.
+
+**Why:** Sven's quick fixes, approved by Axel at 16:30 on 2026-12-31.
+
+## 2026-12-31 — Launchers read LLM API keys from Proton Pass first
+
+### Changed
+
+- The Zed, Codex ACP and Mistral Vibe ACP launchers try Proton Pass CLI first and fall back to Keychain. `OPENAI_API_KEY`, `MISTRAL_API_KEY` and `OPENROUTER_API_KEY` come from Proton Pass. `ANTHROPIC_API_KEY` stays on Keychain because its mapped field is empty.
+- Documented in docs/runbooks/launchd-api-keys.md.
+
+**Why:** Axel made Proton Pass CLI the primary store for these keys on 2026-12-31, with Keychain as fallback.
+
+## 2026-12-31 — LLM API keys removed from the launchd GUI environment
+
+### Security
+
+- Disabled LaunchAgent `com.axelquack.zed-api-keys` (plist kept, plus a backup copy) and unset `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `MISTRAL_API_KEY` and `OPENROUTER_API_KEY` in the launchd GUI environment.
+- `zed-with-keys` now reads those keys from Keychain at runtime and exports them only to the Zed process it starts.
+- Removed the plaintext key files used by the old launcher and the two key lines in the machine-local shell file. Keychain is the only store.
+- Documented in docs/runbooks/launchd-api-keys.md, with rollback.
+
+**Why:** GUI apps started by launchd inherited the keys. Approved by Axel on 2026-12-31.
+
 ## 2026-12-31 — Scheduled encrypted Obsidian vault backup
 
 ### Added

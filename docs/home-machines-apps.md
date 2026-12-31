@@ -863,12 +863,12 @@ Zed does **not** store API keys in `settings.json` (keychain + env vars only). B
 
 | File / tool | Role |
 |-------------|------|
-| `~/.config/zed/api-keys.env` | mode **600**; `export ANTHROPIC_API_KEY=…` etc. (local only, never commit) |
-| `~/.config/zed/launch-zed-with-keys.sh` → `~/.local/bin/zed-with-keys` | sources `api-keys.env` (+ Keychain fallback) then runs `/Applications/Zed.app/Contents/MacOS/zed` |
+| `~/.config/zed/api-keys.env` | removed on 2026-12-31; keys now come from Keychain only |
+| `~/.config/zed/launch-zed-with-keys.sh` → `~/.local/bin/zed-with-keys` | reads the keys from Keychain at runtime, exports them only to the Zed process, then runs `/Applications/Zed.app/Contents/MacOS/zed` |
 | Keychain | Internet password `server=<api_url>`, `account=Bearer` (what the Settings UI writes) |
 | `with-ai-key` in `dot_zshrc` | Opt-in shell function. `with-ai-key OPENAI_API_KEY command ...` reads Proton Pass first, using the gitignored `scripts/pass-env-map.local` map, and sets the named variable only for that command. The macOS Keychain is the fallback when `pass-cli` is missing, fails, or has no mapping. It exports nothing into the shell. `ANTHROPIC_AUTH_TOKEN` uses the OpenRouter map entry. |
 
-Dock/`open -a Zed` does **not** load `api-keys.env`. Prefer:
+Since 2026-12-31 the LaunchAgent `com.axelquack.zed-api-keys` is disabled, so Dock/`open -a Zed` gets no keys from the launchd environment. See [runbooks/launchd-api-keys.md](runbooks/launchd-api-keys.md). Prefer:
 
 ```bash
 zed-with-keys
