@@ -406,12 +406,17 @@ Canonical steps: [himalaya.md](./himalaya.md). Mailbox inventory stays in a priv
 | CLI / desktop | Homebrew cask + `~/.local/bin/goose` | package name only |
 | App config / extensions | `~/.config/goose/config.yaml` | **no** (app-managed) |
 | Custom providers (no keys) | `~/.config/goose/custom_providers/` | yes — `dot_config/goose/custom_providers/` |
-| SuperGrok OAuth tokens | `~/.config/goose/xai_oauth/tokens.json` | **no** — mode `600` |
-| API keys | Goose keyring (`service=goose`) / `secrets.yaml` | **no** |
+| SuperGrok OAuth tokens (only if imported) | `~/.config/goose/xai_oauth/tokens.json` — separate from Goose's API key stores | **no** — mode `600` |
+| API keys | Proton Pass for `COHERE_API_KEY` and `OPENCODE_GO_API_KEY`; Goose keyring (`service=goose`) / `secrets.yaml` for `OPENCODE_API_KEY` and `OPENCODE_ZEN_API_KEY` | **no** |
 
 **Auth rule:** default provider is Goose’s built-in **`xai_oauth`** (SuperGrok / X Premium+ subscription). Do **not** set Goose to the built-in `xai` provider (`XAI_API_KEY` — console API billing).
 
-After OpenCode re-login (`/connect xai`), re-import:
+- `COHERE_API_KEY` and `OPENCODE_GO_API_KEY` come from Proton Pass through `scripts/goose-with-pass.sh` and the gitignored `scripts/pass-env-map.local`. Both were removed from `~/.config/goose/secrets.yaml` and the Goose Keychain item (`service=goose`, `account=secrets`).
+- `OPENCODE_API_KEY` and `OPENCODE_ZEN_API_KEY` are still in Goose's own store (`secrets.yaml`, mode 600, and the Goose Keychain item) and are pending migration to Pass.
+- Neither of those Goose stores held SuperGrok OAuth tokens.
+- Known issue, unrelated to the switch: Goose 1.45.0 gets HTTP 400 from OpenCode Go because the `x-opencode-session` header is missing. This is under investigation.
+
+`scripts/sync-goose-from-opencode.sh` reads OpenCode's legacy `auth.json`. If that file contains an xAI OAuth credential with both access and refresh tokens, the script copies them into the separate file `~/.config/goose/xai_oauth/tokens.json` (mode 600), tries to refresh them, and saves refreshed tokens back to that file and to OpenCode `auth.json`. Otherwise it warns and skips the import. It no longer copies or writes API keys to `secrets.yaml` or the Goose Keychain item; it only warns that it skipped them. To try this import after an OpenCode re-login (`/connect xai`):
 
 ```bash
 ./scripts/sync-goose-from-opencode.sh
@@ -509,7 +514,7 @@ Vault: `~/Obsidian/YourVault` · plugin `agent-client` · file
 | **OpenCode args** | `["acp"]` (plugin default; wrapper is **idempotent** — will not run `acp` twice) |
 | **Codex command** | `~/.config/codex/launch-acp-with-env.sh` |
 | **Gemini CLI** | **off** (`enabled: false`) |
-| **Mistral Vibe** | `~/.config/mistral-vibe/launch-acp-with-env.sh` (`vibe-acp`; `MISTRAL_API_KEY` from Keychain) |
+| **Mistral Vibe** | `~/.config/mistral-vibe/launch-acp-with-env.sh` (`vibe-acp`; `MISTRAL_API_KEY` from `pass-cli` first, Keychain fallback) |
 | **Kiro** | `~/.config/kiro/launch-acp-with-env.sh` (`kiro-cli acp`; one-time `kiro-cli login`) |
 | **Grok Build** | `~/.config/grok/launch-acp-with-env.sh` (`grok agent stdio`; SuperGrok OAuth via `grok login`) |
 | **nodePath** | stable fnm Node `…/installation/bin/node` |
@@ -861,6 +866,7 @@ Zed does **not** store API keys in `settings.json` (keychain + env vars only). B
 | `~/.config/zed/api-keys.env` | mode **600**; `export ANTHROPIC_API_KEY=…` etc. (local only, never commit) |
 | `~/.config/zed/launch-zed-with-keys.sh` → `~/.local/bin/zed-with-keys` | sources `api-keys.env` (+ Keychain fallback) then runs `/Applications/Zed.app/Contents/MacOS/zed` |
 | Keychain | Internet password `server=<api_url>`, `account=Bearer` (what the Settings UI writes) |
+| `with-ai-key` in `dot_zshrc` | Opt-in shell function. `with-ai-key OPENAI_API_KEY command ...` reads Proton Pass first, using the gitignored `scripts/pass-env-map.local` map, and sets the named variable only for that command. The macOS Keychain is the fallback when `pass-cli` is missing, fails, or has no mapping. It exports nothing into the shell. `ANTHROPIC_AUTH_TOKEN` uses the OpenRouter map entry. |
 
 Dock/`open -a Zed` does **not** load `api-keys.env`. Prefer:
 
@@ -869,6 +875,12 @@ zed-with-keys
 ```
 
 Or paste keys once in **Settings → AI → LLM Providers** so Keychain is owned by Zed.
+
+The Obsidian Agent Client plugin calls `~/.config/codex/launch-acp-with-env.sh` and `~/.config/mistral-vibe/launch-acp-with-env.sh`. Both already load the key with `pass-cli` first, using the gitignored `scripts/pass-env-map.local`, and fall back to the Keychain. They are not chezmoi-managed, so they are not copied into this repo. Zed's `agent_servers` does not call either launcher.
+
+`scripts/goose-with-pass.sh` starts Goose with `COHERE_API_KEY` and `OPENCODE_GO_API_KEY` from `pass-cli`, for that process only. Goose reads provider environment variables before its own store. `OPENCODE_API_KEY` and `OPENCODE_ZEN_API_KEY` remain in `~/.config/goose/secrets.yaml` and the `goose` Keychain item, pending migration to Pass. Neither of those stores held SuperGrok OAuth tokens. Known issue, unrelated to the switch: Goose 1.45.0 gets HTTP 400 from OpenCode Go because the `x-opencode-session` header is missing. If OpenCode's legacy `auth.json` has an xAI OAuth credential, `scripts/sync-goose-from-opencode.sh` copies it to `~/.config/goose/xai_oauth/tokens.json` and tries to refresh it; otherwise it skips the import. The script no longer writes API keys to Goose's `secrets.yaml` or Keychain item.
+
+`~/.zshenv` does not load `~/.config/zed/api-keys.env`. That file must not be sourced from global shell startup. A command that still needs one of these variables should use `with-ai-key`.
 
 **Agent model IDs must exist in this Zed build** — use IDs the current Zed release accepts (mismatch → “provider not configured or does not support the configured model”).
 
