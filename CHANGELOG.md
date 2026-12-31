@@ -15,6 +15,16 @@ Group bullets under the categories that apply: Added, Changed, Deprecated, Remov
 
 Use one heading per change: `## YYYY-MM-DD — title`. Under it, keep only the subsections that have items. End with a Why line.
 
+## 2026-12-31 — Anthropic and OpenCode keys read from Proton Pass
+
+### Security
+
+- ANTHROPIC_API_KEY now comes from a dedicated field in Proton Pass instead of falling back to Keychain.
+- OPENCODE_API_KEY and OPENCODE_ZEN_API_KEY are mapped to an existing Proton Pass field for the Goose wrapper. The previous Goose copies remain until a separate deletion is approved.
+- Updated docs/runbooks/launchd-api-keys.md.
+
+**Why:** Axel approved fixing the remaining items from the review on 2026-12-31 at 20:32.
+
 ## 2026-12-31 — Read-only command allowlist for Grok CLI
 
 ### Added
