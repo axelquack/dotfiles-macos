@@ -15,6 +15,16 @@ Group bullets under the categories that apply: Added, Changed, Deprecated, Remov
 
 Use one heading per change: `## YYYY-MM-DD — title`. Under it, keep only the subsections that have items. End with a Why line.
 
+## 2026-12-31 — Related secret-file permission fixes
+
+### Security
+
+- Mode 600 set on three local secret files, including the local Proton Pass mapping file.
+- One old env backup deleted. Four empty API key entries removed from the serif-sdb-bounce LaunchAgent plist, with a backup kept; the job stayed unloaded.
+- One more env backup is still to be deleted.
+
+**Why:** Sven's quick fixes, approved by Axel at 16:30 on 2026-12-31.
+
 ## 2026-12-31 — Launchers read LLM API keys from Proton Pass first
 
 ### Changed

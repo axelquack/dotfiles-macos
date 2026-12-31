@@ -70,3 +70,12 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.axelquack.zed-api-ke
 ```
 
 The loader sets the launchd variables again when it runs, or at the next login. The old Zed launcher is kept at `~/.config/zed/launch-zed-with-keys.sh.bak-20261231-sven`; it needs `~/.config/zed/api-keys.env`, which was deleted, so the Keychain-based launcher is the one to keep. The deleted plaintext files and the removed `~/.zshrc.local` lines are not restored by this rollback; Keychain still holds the keys.
+
+## Related permission fixes (2026-12-31, 16:31-16:33)
+
+Done separately on the primary Mac under Axel's 16:30 approval of Sven's quick fixes. Recorded here by name only.
+
+- Set mode 600 on `anydoc-stack/deploy/compose/.env`, `romm-demoscene-stack/deploy/compose-fork/.env` and `dotfiles-macos/scripts/pass-env-map.local`.
+- Deleted `hermes-stack/.env.bak.20260810153930`.
+- Removed the four empty API key entries (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `MISTRAL_API_KEY`, `OPENROUTER_API_KEY`) from `~/Library/LaunchAgents/local.haumea.serif-sdb-bounce.plist`. Backup: `~/Library/LaunchAgents/local.haumea.serif-sdb-bounce.plist.bak-20261231-sven`. The job was not loaded before and was left unloaded.
+- Not done yet: deleting `~/.grok/.env.env.bak-dedupe-20260728`.
