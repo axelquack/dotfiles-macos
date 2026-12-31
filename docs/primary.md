@@ -45,7 +45,7 @@ On 2026-11-15 the Grok template was aligned to the live file: default model `gro
 ## Shell / chezmoi (primary)
 
 - Prefer managed `dot_zshrc` with an **idempotent** `$HOME/.opencode/bin` PATH check (installers sometimes append a hard-coded absolute path).
-- Machine secrets and API keys: regenerate **`~/.zshrc.local`** from Pass (`scripts/pass-write-zshrc-local.sh`), do not hand-maintain long-term.
+- Machine secrets and API keys: do not write them into **`~/.zshrc.local`**. `scripts/pass-write-zshrc-local.sh` is retired. Use the opt-in `with-ai-key` function, which reads Pass through `pass-cli` first.
 - Before `topgrade` or `chezmoi apply` that needs Pass templates:
 
 ```bash

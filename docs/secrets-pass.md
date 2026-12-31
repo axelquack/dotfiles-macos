@@ -123,13 +123,9 @@ cp scripts/pass-ssh-key-map.example scripts/pass-ssh-key-map.local
 ./scripts/bootstrap-secrets-from-pass.sh --keys-only
 ```
 
-**Shell API keys only:**
+**Shell API keys:**
 
-```bash
-cp scripts/pass-env-map.example scripts/pass-env-map.local
-# edit titles/fields
-./scripts/pass-write-zshrc-local.sh
-```
+`scripts/pass-write-zshrc-local.sh` is retired. It used to write Pass values into `~/.zshrc.local`. It now exits with an error and writes nothing. Use the opt-in function `with-ai-key VAR command ...`, which reads `pass-cli` first through the gitignored `scripts/pass-env-map.local` and falls back to the macOS Keychain.
 
 ---
 
@@ -168,7 +164,7 @@ Omit a key on a machine that does not use that server.
 {{ pass://VaultName/ItemTitle/field }}
 ```
 
-URL-encode awkward titles. Prefer `pass-write-zshrc-local.sh` + local map over committing personal inject templates.
+URL-encode awkward titles. Prefer the opt-in `with-ai-key` function + local map over committing personal inject templates. `pass-write-zshrc-local.sh` is retired.
 
 ---
 
@@ -178,7 +174,7 @@ URL-encode awkward titles. Prefer `pass-write-zshrc-local.sh` + local map over c
 |--------|---------|
 | `pass-import-ssh-keys.sh` | Local `~/.ssh` → Pass (map file required) |
 | `bootstrap-secrets-from-pass.sh` | Pass → disk keys + chezmoi |
-| `pass-write-zshrc-local.sh` | Pass → `~/.zshrc.local` (env map required) |
+| `pass-write-zshrc-local.sh` | Retired. Exits with an error and writes nothing. Use `with-ai-key` |
 | `pass-cli-chezmoi.sh` | chezmoi wrapper when PAT share IDs differ |
 | `ensure-ssh-agent.sh` | Idempotent `pass-cli ssh-agent load` when agent empty |
 | `check-secrets.sh` | Pre-push scan for this public repo |

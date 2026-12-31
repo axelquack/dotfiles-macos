@@ -509,7 +509,7 @@ Vault: `~/Obsidian/YourVault` · plugin `agent-client` · file
 | **OpenCode args** | `["acp"]` (plugin default; wrapper is **idempotent** — will not run `acp` twice) |
 | **Codex command** | `~/.config/codex/launch-acp-with-env.sh` |
 | **Gemini CLI** | **off** (`enabled: false`) |
-| **Mistral Vibe** | `~/.config/mistral-vibe/launch-acp-with-env.sh` (`vibe-acp`; `MISTRAL_API_KEY` from Keychain) |
+| **Mistral Vibe** | `~/.config/mistral-vibe/launch-acp-with-env.sh` (`vibe-acp`; `MISTRAL_API_KEY` from `pass-cli` first, Keychain fallback) |
 | **Kiro** | `~/.config/kiro/launch-acp-with-env.sh` (`kiro-cli acp`; one-time `kiro-cli login`) |
 | **Grok Build** | `~/.config/grok/launch-acp-with-env.sh` (`grok agent stdio`; SuperGrok OAuth via `grok login`) |
 | **nodePath** | stable fnm Node `…/installation/bin/node` |
@@ -870,6 +870,10 @@ zed-with-keys
 ```
 
 Or paste keys once in **Settings → AI → LLM Providers** so Keychain is owned by Zed.
+
+The Obsidian Agent Client plugin calls `~/.config/codex/launch-acp-with-env.sh` and `~/.config/mistral-vibe/launch-acp-with-env.sh`. Both already load the key with `pass-cli` first, using the gitignored `scripts/pass-env-map.local`, and fall back to the Keychain. They are not chezmoi-managed, so they are not copied into this repo. Zed's `agent_servers` does not call either launcher.
+
+`scripts/goose-with-pass.sh` starts Goose with provider keys from `pass-cli` for that process only, when those variables are mapped in `pass-env-map.local`. Goose reads provider environment variables before its own store. `scripts/sync-goose-from-opencode.sh` no longer writes API keys into `~/.config/goose/secrets.yaml` or the `goose` Keychain item. Those existing stores are left in place. If the Goose provider variables are not in the map, the wrapper leaves Goose on that existing store.
 
 `~/.zshenv` does not load `~/.config/zed/api-keys.env`. That file must not be sourced from global shell startup. A command that still needs one of these variables should use `with-ai-key`.
 

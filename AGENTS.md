@@ -98,7 +98,7 @@ Read in this order:
 | `scripts/pass-import-ssh-keys.sh` | One-time import of local SSH keys into Pass | Whoever changes bootstrap |
 | `scripts/pass-map-lib.sh` | Shared helpers for the Pass map scripts | Whoever changes bootstrap |
 | `scripts/pass-ssh-key-map.example` | Example key-title map. The filled file is gitignored | Whoever changes bootstrap |
-| `scripts/pass-write-zshrc-local.sh` | Write the gitignored local zsh file from Pass | Whoever changes bootstrap |
+| `scripts/pass-write-zshrc-local.sh` | Retired. Writes nothing; points to `with-ai-key` | Whoever changes bootstrap |
 | `scripts/smb-hosts.example` | Example SMB map. The filled file is gitignored | Whoever changes the mount helper |
 | `scripts/streamdeck-apply.sh` | Rebuild and reload the Stream Deck profile | Whoever changes the deck profile |
 | `scripts/streamdeck_icon.swift` | Draw Stream Deck icons | Whoever changes the deck profile |

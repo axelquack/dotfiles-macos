@@ -15,6 +15,18 @@ Group bullets under the categories that apply: Added, Changed, Deprecated, Remov
 
 Use one heading per change: `## YYYY-MM-DD — title`. Under it, keep only the subsections that have items. End with a Why line.
 
+## 2026-12-31 — Pass-cli lookups for shell keys, retired zshrc.local writer, Goose runtime keys
+
+### Changed
+
+- dot_zshenv now keeps the live OpenCode block that loads the local OpenCode env file, so a later chezmoi apply does not drop it.
+- dot_zshrc keeps the opt-in with-ai-key helper and the topgrade wrapper.
+- scripts/pass-write-zshrc-local.sh is retired. It exits with an error and writes nothing.
+- scripts/sync-goose-from-opencode.sh no longer writes API keys to Goose secrets.yaml or the goose Keychain item.
+- Added scripts/goose-with-pass.sh, which injects mapped Goose provider keys from pass-cli for one process.
+
+**Why:** The remaining key loading should use pass-cli, stay per process, and avoid writing new plaintext secrets.
+
 ## 2026-12-31 — Stop loading LLM API keys from global zsh startup
 
 ### Security
