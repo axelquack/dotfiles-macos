@@ -14,12 +14,33 @@ This is a public repository. Only variable names, file paths and launchd labels 
 
 - `com.axelquack.zed-api-keys` is booted out and disabled. The plist stays in place, with a copy at `~/Library/LaunchAgents/com.axelquack.zed-api-keys.plist.disabled-20261231` (the plist holds no values).
 - The four names, and `DEEPSEEK_API_KEY`, are unset in the launchd GUI environment.
-- `~/.config/zed/launch-zed-with-keys.sh` reads the four keys from Keychain at runtime and exports them only to the Zed process it starts. It no longer reads `api-keys.env`. It keeps a value the caller already exported, and exits 1 if Keychain returns none of the four.
-- `~/.config/codex/launch-acp-with-env.sh` and `~/.config/mistral-vibe/launch-acp-with-env.sh` already read Keychain when `OPENAI_API_KEY` or `MISTRAL_API_KEY` is unset. No change was needed.
+- `~/.config/zed/launch-zed-with-keys.sh` reads the four keys at runtime and exports them only to the Zed process it starts. It no longer reads `api-keys.env`. Since 16:26 the same day, Proton Pass is tried first (see below).
+- `~/.config/codex/launch-acp-with-env.sh` and `~/.config/mistral-vibe/launch-acp-with-env.sh` read Keychain when `OPENAI_API_KEY` or `MISTRAL_API_KEY` is unset. Since 16:26 they try Proton Pass first.
 - `~/.zshrc.local`: removed the `OPENROUTER_API_KEY` and `ANTHROPIC_API_KEY` lines. `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN` stay.
 - Deleted: `~/.config/zed/api-keys.env` and `~/.config/zed/api-keys.env.bak-before-restore`. `~/.zshenv` no longer sources `api-keys.env` (changed separately the same day).
 - `~/Library/LaunchAgents/local.haumea.serif-sdb-bounce.plist` was left as it is.
-- Keychain is the only store. No key was rotated or created.
+- No key was rotated or created. Later the same day Axel made Proton Pass the primary store, with Keychain as fallback.
+
+## Proton Pass primary, Keychain fallback (2026-12-31, Axel 16:18)
+
+Axel: "keep in mind i use pass cli primarily". The three launchers try Proton Pass CLI first and use the Keychain lookup only if pass-cli fails, the variable is unmapped, or the mapped field is empty or not a single bare token.
+
+- Launchers: `~/.config/zed/launch-zed-with-keys.sh` (`~/.local/bin/zed-with-keys`), `~/.config/codex/launch-acp-with-env.sh`, `~/.config/mistral-vibe/launch-acp-with-env.sh`.
+- Backups from before this change: `*.bak-20261231-pass` next to each launcher. They hold no values.
+- Mapping file: `scripts/pass-env-map.local` (gitignored, local only). Format `Pass_item_title|ENV_VAR|field1[|field2|...]`. Vault Personal. Adding a mapping is one line in that file.
+- Lookup: `pass-cli item view --vault-name Personal --item-title <title> --field <field>`, captured into a variable. A value that already exists in the caller environment is kept.
+- Debug: set `KEY_SOURCE_DEBUG=1` to print only `NAME source=pass|keychain|inherited|none len=N`.
+
+| Variable | Proton Pass item | Field | Source used |
+|----------|------------------|-------|-------------|
+| `OPENROUTER_API_KEY` | OpenRouter | API Key (LiteLLM) | pass-cli |
+| `OPENAI_API_KEY` | OpenAI (Google Login) | API Key (Zed) | pass-cli |
+| `MISTRAL_API_KEY` | Codestral (Mistral) | Zed (Keys) | pass-cli |
+| `ANTHROPIC_API_KEY` | Zed (Claude key) | password (empty) | Keychain fallback |
+
+`ANTHROPIC_API_KEY`: the mapped password field is empty. The key is inside the item's note, on one line together with a text label, so it is not a bare key. The launchers do not parse it. Anthropic stays on the Keychain fallback until the key is moved into its own field. Then point the map row at that field.
+
+Fallback test: with a wrong item title, or a vault name that does not exist, every key falls back to Keychain. A PATH without pass-cli does not simulate this, because each launcher prepends /opt/homebrew/bin.
 
 ## Start Zed
 

@@ -15,6 +15,15 @@ Group bullets under the categories that apply: Added, Changed, Deprecated, Remov
 
 Use one heading per change: `## YYYY-MM-DD — title`. Under it, keep only the subsections that have items. End with a Why line.
 
+## 2026-12-31 — Launchers read LLM API keys from Proton Pass first
+
+### Changed
+
+- The Zed, Codex ACP and Mistral Vibe ACP launchers try Proton Pass CLI first and fall back to Keychain. `OPENAI_API_KEY`, `MISTRAL_API_KEY` and `OPENROUTER_API_KEY` come from Proton Pass. `ANTHROPIC_API_KEY` stays on Keychain because its mapped field is empty.
+- Documented in docs/runbooks/launchd-api-keys.md.
+
+**Why:** Axel made Proton Pass CLI the primary store for these keys on 2026-12-31, with Keychain as fallback.
+
 ## 2026-12-31 — LLM API keys removed from the launchd GUI environment
 
 ### Security
