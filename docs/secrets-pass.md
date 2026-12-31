@@ -123,13 +123,9 @@ cp scripts/pass-ssh-key-map.example scripts/pass-ssh-key-map.local
 ./scripts/bootstrap-secrets-from-pass.sh --keys-only
 ```
 
-**Shell API keys only:**
+**Shell API keys:**
 
-```bash
-cp scripts/pass-env-map.example scripts/pass-env-map.local
-# edit titles/fields
-./scripts/pass-write-zshrc-local.sh
-```
+`scripts/pass-write-zshrc-local.sh` is retired. It used to write Pass values into `~/.zshrc.local`. It now exits with an error and writes nothing. Use the opt-in function `with-ai-key VAR command ...`, which reads `pass-cli` first through the gitignored `scripts/pass-env-map.local` and falls back to the macOS Keychain.
 
 ---
 
@@ -162,13 +158,24 @@ Omit a key on a machine that does not use that server.
 
 **Cursor (`~/.cursor/mcp.json`) is not chezmoi-managed.** Cursor supports `${env:NAME}` in `url` and `headers`, but `envFile` works only for stdio servers, and a Dock-launched Cursor does not inherit the zsh environment. So remote MCP entries in the local `mcp.json` hold the bearer value directly; keep that file at mode 600 and never copy it into this repo. Fill it from Pass without printing the token, e.g. `TW=$(pass-cli item view --vault-name VAULT --item-title "TITLE" --field password) jq '.mcpServers.twenty = {url: "http://TWENTY_HOST:3000/mcp", headers: {Authorization: ("Bearer " + env.TW)}}'` into a temp file, then replace `mcp.json`. Check with `cursor-agent mcp list`. Auth for Grok itself is `grok login` (OAuth), not `XAI_API_KEY`. The template does not include Zapier, Penpot, Agent Zero or Elgato MCP servers.
 
+### Goose
+
+`scripts/goose-with-pass.sh` starts Goose with mapped provider keys for that process only. Goose reads provider environment variables before its own store.
+
+- `COHERE_API_KEY` and `OPENCODE_GO_API_KEY` come from Proton Pass through `scripts/goose-with-pass.sh` and the gitignored `scripts/pass-env-map.local`. Both were removed from `~/.config/goose/secrets.yaml` and the Goose Keychain item (`service=goose`, `account=secrets`).
+- `OPENCODE_API_KEY` and `OPENCODE_ZEN_API_KEY` are still in Goose's own store (`secrets.yaml`, mode 600, and the Goose Keychain item) and are pending migration to Pass.
+- Neither of those Goose stores held SuperGrok OAuth tokens.
+- Known issue, unrelated to the switch: Goose 1.45.0 gets HTTP 400 from OpenCode Go because the `x-opencode-session` header is missing. This is under investigation.
+
+`scripts/sync-goose-from-opencode.sh` reads OpenCode's legacy `auth.json`. If that file contains an xAI OAuth credential with both access and refresh tokens, the script copies them into the separate file `~/.config/goose/xai_oauth/tokens.json` (mode 600), tries to refresh them, and saves refreshed tokens back to that file and to OpenCode `auth.json`. Otherwise it warns and skips the import. It no longer copies or writes API keys to `secrets.yaml` or the Goose Keychain item; it only warns that it skipped them.
+
 ### Optional `pass-cli inject`
 
 ```text
 {{ pass://VaultName/ItemTitle/field }}
 ```
 
-URL-encode awkward titles. Prefer `pass-write-zshrc-local.sh` + local map over committing personal inject templates.
+URL-encode awkward titles. Prefer the opt-in `with-ai-key` function + local map over committing personal inject templates. `pass-write-zshrc-local.sh` is retired.
 
 ---
 
@@ -178,7 +185,9 @@ URL-encode awkward titles. Prefer `pass-write-zshrc-local.sh` + local map over c
 |--------|---------|
 | `pass-import-ssh-keys.sh` | Local `~/.ssh` → Pass (map file required) |
 | `bootstrap-secrets-from-pass.sh` | Pass → disk keys + chezmoi |
-| `pass-write-zshrc-local.sh` | Pass → `~/.zshrc.local` (env map required) |
+| `goose-with-pass.sh` | Run Goose with mapped provider keys from Pass, for one process |
+| `sync-goose-from-opencode.sh` | Conditionally import and refresh xAI OAuth into `~/.config/goose/xai_oauth/tokens.json`; does not write API keys |
+| `pass-write-zshrc-local.sh` | Retired. Exits with an error and writes nothing. Use `with-ai-key` |
 | `pass-cli-chezmoi.sh` | chezmoi wrapper when PAT share IDs differ |
 | `ensure-ssh-agent.sh` | Idempotent `pass-cli ssh-agent load` when agent empty |
 | `check-secrets.sh` | Pre-push scan for this public repo |
