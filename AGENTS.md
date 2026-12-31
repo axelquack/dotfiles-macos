@@ -98,12 +98,12 @@ Read in this order:
 | `scripts/pass-import-ssh-keys.sh` | One-time import of local SSH keys into Pass | Whoever changes bootstrap |
 | `scripts/pass-map-lib.sh` | Shared helpers for the Pass map scripts | Whoever changes bootstrap |
 | `scripts/pass-ssh-key-map.example` | Example key-title map. The filled file is gitignored | Whoever changes bootstrap |
-| `scripts/pass-write-zshrc-local.sh` | Write the gitignored local zsh file from Pass | Whoever changes bootstrap |
+| `scripts/pass-write-zshrc-local.sh` | Retired. Writes nothing; points to `with-ai-key` | Whoever changes bootstrap |
 | `scripts/smb-hosts.example` | Example SMB map. The filled file is gitignored | Whoever changes the mount helper |
 | `scripts/streamdeck-apply.sh` | Rebuild and reload the Stream Deck profile | Whoever changes the deck profile |
 | `scripts/streamdeck_icon.swift` | Draw Stream Deck icons | Whoever changes the deck profile |
 | `scripts/streamdeck_profile.py` | Describe the Stream Deck keys | Whoever changes the deck profile |
-| `scripts/sync-goose-from-opencode.sh` | Copy local Goose credentials from OpenCode. Never prints them | Whoever changes that import |
+| `scripts/sync-goose-from-opencode.sh` | Conditionally copy and refresh xAI OAuth from OpenCode into Goose's token file; no API key writes. Never prints credentials | Whoever changes that import |
 | `scripts/topgrade-precheck.sh` | Pass session and SSH agent before topgrade. Pins Intel formulae | Whoever changes the update flow |
 | `scripts/topgrade-wrap.sh` | Skip the Mac App Store step over SSH | Whoever changes the update flow |
 | `.gitleaks.toml` | Gitleaks rules and the allowlist, including the license example line | Whoever changes the secret check |

@@ -51,7 +51,7 @@ Installed by `brewfile.home.machines`. This repo does **not** manage their API k
 |---------|---------|---------------------|
 | `anomalyco/tap/opencode-v2` + `opencode-desktop` | OpenCode 2.x CLI + GUI | PATH helpers in `dot_zshrc` only |
 | `claude` + `claude-code` | Anthropic desktop + CLI | — (app-managed) |
-| `block-goose` | Goose agentic assistant | custom provider JSON (no keys) in `dot_config/goose/custom_providers/`; SuperGrok OAuth imported locally via `scripts/sync-goose-from-opencode.sh` |
+| `block-goose` | Goose agentic assistant | custom provider JSON (no keys) in `dot_config/goose/custom_providers/`; SuperGrok OAuth optionally imported locally via `scripts/sync-goose-from-opencode.sh` |
 | `aionui` | GUI for CLI AI agents | — (app-managed) |
 | `block-buzz` | Buzz AI workspace | — (app-managed) |
 | `antigravity-cli` (`agy`) | Google Antigravity CLI — replaces Gemini CLI for consumer accounts | — (app-managed login) |
@@ -324,7 +324,7 @@ Files prefixed with `dot_` map to dotfiles in `~/`. Files in `dot_config/` map t
 | `scripts/check-secrets.sh` | Pre-push public-repo scan (gitleaks + no LAN IPs / key material in git) |
 | `scripts/pass-cli-chezmoi.sh` | Proton Pass wrapper for chezmoi when PAT share IDs differ |
 | `scripts/bootstrap-secrets-from-pass.sh` | Materialize SSH keys / apply secrets plumbing from Pass |
-| `scripts/sync-goose-from-opencode.sh` | Import OpenCode SuperGrok OAuth + Zen/Go/Cohere keys into local Goose (never prints secrets) |
+| `scripts/sync-goose-from-opencode.sh` | Conditionally import and refresh OpenCode SuperGrok OAuth into Goose's separate token file; does not write API keys (never prints secrets) |
 | `scripts/mount-unifi-smb.sh` | Mount UniFi NAS SMB shares by reserved IP (inventory in gitignored `smb-hosts.local`) |
 | `scripts/obsidian-vault-backup.sh` | Encrypted scheduled Obsidian vault restic backup and restore test ([runbook](docs/runbooks/obsidian-vault-backup.md)) |
 | `scripts/himalaya-setup.sh` | himalaya-tui (cargo) + `~/.config/himalaya/config.toml` from gitignored account map; optional Mail.app profile |
