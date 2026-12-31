@@ -36,9 +36,13 @@ Axel: "keep in mind i use pass cli primarily". The three launchers try Proton Pa
 | `OPENROUTER_API_KEY` | OpenRouter | API Key (LiteLLM) | pass-cli |
 | `OPENAI_API_KEY` | OpenAI (Google Login) | API Key (Zed) | pass-cli |
 | `MISTRAL_API_KEY` | Codestral (Mistral) | Zed (Keys) | pass-cli |
-| `ANTHROPIC_API_KEY` | Zed (Claude key) | password (empty) | Keychain fallback |
+| `ANTHROPIC_API_KEY` | Zed (Claude key) | API Key | pass-cli |
+| `COHERE_API_KEY` | Cohere | password | pass-cli |
+| `OPENCODE_GO_API_KEY` | OpenCode | OpenCode Go API Key | pass-cli |
+| `OPENCODE_API_KEY` | OpenCode | OpenCode Go API Key | pass-cli |
+| `OPENCODE_ZEN_API_KEY` | OpenCode | OpenCode Go API Key | pass-cli |
 
-`ANTHROPIC_API_KEY`: the mapped password field is empty. The key is inside the item's note, on one line together with a text label, so it is not a bare key. The launchers do not parse it. Anthropic stays on the Keychain fallback until the key is moved into its own field. Then point the map row at that field.
+`ANTHROPIC_API_KEY`: on 2026-12-31 evening the bare key was copied from the item's note into a new field `API Key`; the note is unchanged.
 
 Fallback test: with a wrong item title, or a vault name that does not exist, every key falls back to Keychain. A PATH without pass-cli does not simulate this, because each launcher prepends /opt/homebrew/bin.
 
@@ -78,4 +82,10 @@ Done separately on the primary Mac under Axel's 16:30 approval of Sven's quick f
 - Set mode 600 on `anydoc-stack/deploy/compose/.env`, `romm-demoscene-stack/deploy/compose-fork/.env` and `dotfiles-macos/scripts/pass-env-map.local`.
 - Deleted `hermes-stack/.env.bak.20260810153930`.
 - Removed the four empty API key entries (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `MISTRAL_API_KEY`, `OPENROUTER_API_KEY`) from `~/Library/LaunchAgents/local.haumea.serif-sdb-bounce.plist`. Backup: `~/Library/LaunchAgents/local.haumea.serif-sdb-bounce.plist.bak-20261231-sven`. The job was not loaded before and was left unloaded.
-- Not done yet: deleting `~/.grok/.env.env.bak-dedupe-20260728`.
+- `~/.grok/.env.env.bak-dedupe-20260728` was deleted later on 2026-12-31.
+
+## Goose and remaining provider keys (2026-12-31 evening)
+
+- `scripts/goose-with-pass.sh` reads `COHERE_API_KEY`, `OPENCODE_GO_API_KEY`, `OPENCODE_API_KEY` and `OPENCODE_ZEN_API_KEY` from Proton Pass using the same local mapping file.
+- `OPENCODE_API_KEY` and `OPENCODE_ZEN_API_KEY` reuse the existing field `OpenCode Go API Key`, which holds the same value.
+- `COHERE_API_KEY` and `OPENCODE_GO_API_KEY` were removed from `~/.config/goose/secrets.yaml` and the Keychain item `goose` after a successful test. `OPENCODE_API_KEY` and `OPENCODE_ZEN_API_KEY` remain in both stores until a separate deletion is approved.
