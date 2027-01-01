@@ -190,10 +190,12 @@ Approved by Axel at 17:27 CET: "Fix Everything". Names only.
 
 Live changes on the primary Mac, outside chezmoi:
 
-- OpenCode: the opencode-go whitelist replaces glm-5.2 and kimi-k2.7-code, which OpenCode Go no longer lists, with glm-5.3 and kimi-k3.1-pro. Goose and Grok CLI provider definitions still list the two removed models; they were left unchanged.
+- OpenCode: the opencode-go whitelist replaces glm-5.2 and kimi-k2.7-code, which OpenCode Go no longer lists, with glm-5.3 and kimi-k3.1-pro.
 - Zed: added agent_servers.grok-build, a custom ACP server that starts ~/.config/grok/launch-acp-with-env.sh (grok agent stdio, SuperGrok OAuth). The live settings file keeps no LiteLLM token. The litellm-mcp context server is disabled, and the unreachable LiteLLM and Ollama language-model entries were removed; the original file is backed up with mode 600.
 - Obsidian Agent Client: the Grok Build preset now uses the absolute path of the same Grok launcher. Codex and Mistral start through their Pass launchers without an Obsidian secret ID. Claude Code starts through a new ~/.config/claude/launch-acp-with-env.sh, which loads ANTHROPIC_API_KEY from Proton Pass.
 - Some running applications still carry the revoked OpenAI and Mistral values from before the launchd cleanup. No startup file sets them; restarting those applications clears them.
+
+OpenCode Go models in Goose and Grok CLI (2027-01-01): the retired models glm-5.2 and kimi-k2.7-code are replaced by glm-5.3 and kimi-k3.1-pro in the Goose provider oc_go and in the Grok CLI. Goose context limits now match the limits reported by OpenCode Go: 1000000 for glm-5.3 and 1048576 for kimi-k3.1-pro. The corresponding Grok aliases are oc-go-glm-5-3 and oc-go-kimi-k3-1-pro. The x-opencode-session header settings are unchanged.
 
 ### Goose
 

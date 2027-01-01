@@ -15,6 +15,16 @@ Group bullets under the categories that apply: Added, Changed, Deprecated, Remov
 
 Use one heading per change: `## YYYY-MM-DD — title`. Under it, keep only the subsections that have items. End with a Why line.
 
+## 2027-01-01 — Replace retired OpenCode Go models in Goose and Grok CLI
+
+### Changed
+
+- Goose provider oc_go and Grok CLI: replaced glm-5.2 and kimi-k2.7-code with glm-5.3 and kimi-k3.1-pro. Updated the Goose context limits to those reported by OpenCode Go.
+- Renamed the Grok CLI aliases to oc-go-glm-5-3 and oc-go-kimi-k3-1-pro.
+- Documented the replacement in docs/secrets-pass.md. The x-opencode-session header settings are unchanged.
+
+**Why:** OpenCode Go no longer offers glm-5.2 or kimi-k2.7-code. A one-shot call through each app succeeded for both replacement models.
+
 ## 2027-01-01 — Load OpenAI and Mistral from Proton Pass per process
 
 ### Changed

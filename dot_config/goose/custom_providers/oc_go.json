@@ -19,8 +19,8 @@
   "models": [
     { "name": "deepseek-v4.1-flash", "context_limit": 1000000 },
     { "name": "deepseek-v4-pro", "context_limit": 1000000 },
-    { "name": "glm-5.2", "context_limit": 204800 },
-    { "name": "kimi-k2.7-code", "context_limit": 262144 },
+    { "name": "glm-5.3", "context_limit": 1000000 },
+    { "name": "kimi-k3.1-pro", "context_limit": 1048576 },
     { "name": "kimi-k3", "context_limit": 262144 }
   ]
 }
