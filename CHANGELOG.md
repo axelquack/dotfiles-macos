@@ -15,6 +15,16 @@ Group bullets under the categories that apply: Added, Changed, Deprecated, Remov
 
 Use one heading per change: `## YYYY-MM-DD — title`. Under it, keep only the subsections that have items. End with a Why line.
 
+## 2027-01-01 — Terminate restored SSH keys with a newline
+
+### Fixed
+
+- scripts/bootstrap-secrets-from-pass.sh now writes restored SSH private keys (still mode 600) and public keys with exactly one trailing newline.
+- Fixed restoring keys from Proton Pass items that contain no public key, so the script generates the public key from the private key.
+- Updated docs/secrets-pass.md with the re-run guidance for previously restored keys.
+
+**Why:** Command substitution stripped the final newline, causing OpenSSH to reject restored private keys as invalid.
+
 ## 2026-12-31 — Document Goose CLI upgrade to 1.63.0
 
 ### Changed

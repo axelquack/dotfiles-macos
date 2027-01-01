@@ -102,11 +102,15 @@ if pub and not pub.endswith("\n"):
   priv_body=$(printf '%s' "$material" | python3 -c '
 import sys
 t=sys.stdin.read().split("---PUB---\n",1)
+if len(t)==1 and t[0].endswith("\n---PUB---"):
+  t=[t[0][:-len("---PUB---")],""]
 sys.stdout.write(t[0])
 ')
   pub_body=$(printf '%s' "$material" | python3 -c '
 import sys
 t=sys.stdin.read().split("---PUB---\n",1)
+if len(t)==1 and t[0].endswith("\n---PUB---"):
+  t=[t[0][:-len("---PUB---")],""]
 sys.stdout.write(t[1] if len(t)>1 else "")
 ')
 
@@ -116,10 +120,11 @@ sys.stdout.write(t[1] if len(t)>1 else "")
   fi
 
   umask 077
-  printf '%s' "$priv_body" >"$priv"
+  # Command substitution removes trailing newlines; restore exactly one.
+  printf '%s\n' "$priv_body" >"$priv"
   chmod 600 "$priv"
   if [[ -n "$pub_body" ]]; then
-    printf '%s' "$pub_body" >"$pub"
+    printf '%s\n' "$pub_body" >"$pub"
     chmod 644 "$pub"
   elif command -v ssh-keygen >/dev/null 2>&1; then
     ssh-keygen -y -f "$priv" >"$pub" 2>/dev/null || true
