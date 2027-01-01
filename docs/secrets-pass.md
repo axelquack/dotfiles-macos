@@ -123,6 +123,8 @@ cp scripts/pass-ssh-key-map.example scripts/pass-ssh-key-map.local
 ./scripts/bootstrap-secrets-from-pass.sh --keys-only
 ```
 
+Restored SSH private and public keys end with exactly one newline, so OpenSSH can read them. Private keys keep mode 600. If an earlier bootstrap restored keys without that newline, re-run the keys-only command with the fixed version.
+
 **Shell API keys:**
 
 `scripts/pass-write-zshrc-local.sh` is retired. It used to write Pass values into `~/.zshrc.local`. It now exits with an error and writes nothing. Use the opt-in function `with-ai-key VAR command ...`, which reads `pass-cli` first through the gitignored `scripts/pass-env-map.local` and falls back to the macOS Keychain.
