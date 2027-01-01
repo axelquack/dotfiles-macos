@@ -15,6 +15,22 @@ Group bullets under the categories that apply: Added, Changed, Deprecated, Remov
 
 Use one heading per change: `## YYYY-MM-DD — title`. Under it, keep only the subsections that have items. End with a Why line.
 
+## 2027-01-01 — Load OpenAI and Mistral from Proton Pass per process
+
+### Changed
+
+- The per-process loader unsets OPENAI_API_KEY and MISTRAL_API_KEY and loads both from Proton Pass references.
+- Zed, Codex and Mistral launchers prefer Proton Pass over an inherited environment value.
+- Documented the xAI API key stored in Proton Pass for per-process use. It is not injected into the Grok wrapper.
+
+### Fixed
+
+- OpenCode ACP, started through the loader, receives the current OpenAI and Mistral keys even when the parent process still has revoked values.
+- Documented the live OpenCode config change that replaces the removed OpenCode Go models glm-5.2 and kimi-k2.7-code with glm-5.3 and kimi-k3.1-pro.
+- Documented live Zed and Obsidian Agent Client changes, including the Grok Build ACP agent.
+
+**Why:** Axel asked to fix the model and key setup for OpenCode, Zed and Obsidian, including Grok.
+
 ## 2027-01-01 — Terminate restored SSH keys with a newline
 
 ### Fixed

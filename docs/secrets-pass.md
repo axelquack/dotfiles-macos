@@ -179,6 +179,22 @@ Approved by Axel at 16:30 CET: "Yes, Mara ports items 5-7 to pass-cli". Covered 
 
 **Global startup.** `~/.zshenv` no longer sources `~/.config/opencode/.env`, and `~/.zshrc.local` (not chezmoi-managed) no longer sources `~/.grok/.env`. Fresh shells no longer carry these variables. Tools that relied on the global variables and have no wrapper, such as a bare `opencode` or Goose started from a shell, no longer see them.
 
+### OpenAI, Mistral and xAI keys (2027-01-01)
+
+Approved by Axel at 17:27 CET: "Fix Everything". Names only.
+
+- The per-process loader now also unsets OPENAI_API_KEY and MISTRAL_API_KEY, then loads them from Proton Pass references in the local refs file. OpenAI uses the working Zed field. Mistral uses the Codestral Zed field. This replaces revoked values that long-running GUI processes can still inherit. A clean login shell does not export those revoked values.
+- XAI_API_KEY is stored in a dedicated Proton Pass item, field XAI_API_KEY, copied from the macOS Keychain. It is mapped in the gitignored scripts/pass-env-map.local. It is not added to the shared loader refs, because the grok wrapper uses that loader and Grok uses SuperGrok OAuth. ~/.zshrc.local still unsets XAI_API_KEY.
+- Zed, Codex and Mistral launchers now ignore an inherited value and load Proton Pass first, then Keychain. The Zed launcher also loads XAI_API_KEY for the Zed process only.
+- The Pass field API Key (OpenCode) was not referenced by the local maps or wrappers, so nothing was repointed. No Pass item or field was deleted.
+
+Live changes on the primary Mac, outside chezmoi:
+
+- OpenCode: the opencode-go whitelist replaces glm-5.2 and kimi-k2.7-code, which OpenCode Go no longer lists, with glm-5.3 and kimi-k3.1-pro. Goose and Grok CLI provider definitions still list the two removed models; they were left unchanged.
+- Zed: added agent_servers.grok-build, a custom ACP server that starts ~/.config/grok/launch-acp-with-env.sh (grok agent stdio, SuperGrok OAuth). The live settings file keeps no LiteLLM token. The litellm-mcp context server is disabled, and the unreachable LiteLLM and Ollama language-model entries were removed; the original file is backed up with mode 600.
+- Obsidian Agent Client: the Grok Build preset now uses the absolute path of the same Grok launcher. Codex and Mistral start through their Pass launchers without an Obsidian secret ID. Claude Code starts through a new ~/.config/claude/launch-acp-with-env.sh, which loads ANTHROPIC_API_KEY from Proton Pass.
+- Some running applications still carry the revoked OpenAI and Mistral values from before the launchd cleanup. No startup file sets them; restarting those applications clears them.
+
 ### Goose
 
 `scripts/goose-with-pass.sh` starts Goose with mapped provider keys for that process only. Goose reads provider environment variables before its own store.
