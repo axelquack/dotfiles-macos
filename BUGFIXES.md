@@ -35,3 +35,11 @@ These limits were already true in this repository. They were recorded here on 20
 - Symptom: `scripts/topgrade-precheck.sh` says pass-cli is not logged in even after a successful login.
 - Cause: pass-cli 2.5.0 requires the session directory under Application Support to be mode `700`.
 - Policy: Fix the directory mode. Do not bypass the precheck, and do not store the Pass password in the repo.
+
+## BF-005 — A fresh Grok tab stays blank under pass-cli run
+
+- Status: fixed
+- Date: 2027-01-02
+- Symptom: Starting `grok` in a new tab draws nothing. Existing `grok --resume` sessions keep working.
+- Cause: `scripts/mcp-pass-env.sh` used `exec pass-cli run` for the TUI. `pass-cli run` replaces the child's standard input and output with pipes. Grok then treats the launch as non-interactive and blocks in `read`. The process name is also the saved symlink, so the pane is not classified as Grok.
+- Policy: The loader collects the injected values in a short child, deletes that private file, and execs the command on the inherited terminal with argv0 `grok`. Do not put the TUI back under `pass-cli run`. `XAI_API_KEY` stays limited to `opencode`.

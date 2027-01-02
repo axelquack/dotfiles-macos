@@ -15,6 +15,16 @@ Group bullets under the categories that apply: Added, Changed, Deprecated, Remov
 
 Use one heading per change: `## YYYY-MM-DD — title`. Under it, keep only the subsections that have items. End with a Why line.
 
+## 2027-01-02 — Keep the terminal when a fresh Grok loads Pass secrets
+
+### Fixed
+
+- `scripts/mcp-pass-env.sh` loads the Pass references in a short `pass-cli run` child, then execs the real command in the original process. A fresh `grok` keeps its terminal. Starting the TUI as the `pass-cli run` child left standard input as a pipe, so the pane stayed blank and the process waited on `read`.
+- The Grok CLI is exec'd with argv0 `grok`, including when the binary is the saved pre-wrapper symlink, so a new pane is still classified as Grok.
+- `XAI_API_KEY` from the local reference file is still exported only for `opencode`. Recorded as [BF-005](BUGFIXES.md).
+
+**Why:** After the 2026-12-31 wrapper, a new tab that started `grok` never drew the TUI. Sessions that were already running kept the terminal they had from before the wrapper.
+
 ## 2027-01-02 — Load the OpenCode xAI API key from Proton Pass
 
 ### Added

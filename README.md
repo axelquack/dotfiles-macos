@@ -325,6 +325,7 @@ Files prefixed with `dot_` map to dotfiles in `~/`. Files in `dot_config/` map t
 | `scripts/pass-cli-chezmoi.sh` | Proton Pass wrapper for chezmoi when PAT share IDs differ |
 | `scripts/bootstrap-secrets-from-pass.sh` | Materialize SSH keys / apply secrets plumbing from Pass |
 | `scripts/sync-goose-from-opencode.sh` | Conditionally import and refresh OpenCode SuperGrok OAuth into Goose's separate token file; does not write API keys (never prints secrets) |
+| `scripts/mcp-pass-env.sh` | Load the Pass reference file for one process, then exec that process on its original terminal. `scripts/grok-pass-wrapper.sh` is the `grok` entry point |
 | `scripts/mount-unifi-smb.sh` | Mount UniFi NAS SMB shares by reserved IP (inventory in gitignored `smb-hosts.local`) |
 | `scripts/obsidian-vault-backup.sh` | Encrypted scheduled Obsidian vault restic backup and restore test ([runbook](docs/runbooks/obsidian-vault-backup.md)) |
 | `scripts/himalaya-setup.sh` | himalaya-tui (cargo) + `~/.config/himalaya/config.toml` from gitignored account map; optional Mail.app profile |
