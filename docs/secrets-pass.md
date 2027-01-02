@@ -184,7 +184,7 @@ Approved by Axel at 16:30 CET: "Yes, Mara ports items 5-7 to pass-cli". Covered 
 Approved by Axel at 17:27 CET: "Fix Everything". Names only.
 
 - The per-process loader now also unsets OPENAI_API_KEY and MISTRAL_API_KEY, then loads them from Proton Pass references in the local refs file. OpenAI uses the working Zed field. Mistral uses the Codestral Zed field. This replaces revoked values that long-running GUI processes can still inherit. A clean login shell does not export those revoked values.
-- XAI_API_KEY is stored in a dedicated Proton Pass item, field XAI_API_KEY, copied from the macOS Keychain. It is mapped in the gitignored scripts/pass-env-map.local. It is not added to the shared loader refs, because the grok wrapper uses that loader and Grok uses SuperGrok OAuth. ~/.zshrc.local still unsets XAI_API_KEY.
+- XAI_API_KEY is stored in a dedicated Proton Pass item, field XAI_API_KEY, copied from the macOS Keychain. It is mapped in the gitignored scripts/pass-env-map.local. On 2027-01-01 it was not added to the shared loader refs, because the grok wrapper uses that loader and Grok uses SuperGrok OAuth. Since 2027-01-02 the shared loader loads it only for OpenCode (see below). ~/.zshrc.local still unsets XAI_API_KEY.
 - Zed, Codex and Mistral launchers now ignore an inherited value and load Proton Pass first, then Keychain. The Zed launcher also loads XAI_API_KEY for the Zed process only.
 - The Pass field API Key (OpenCode) was not referenced by the local maps or wrappers, so nothing was repointed. No Pass item or field was deleted.
 
@@ -196,6 +196,18 @@ Live changes on the primary Mac, outside chezmoi:
 - Some running applications still carry the revoked OpenAI and Mistral values from before the launchd cleanup. No startup file sets them; restarting those applications clears them.
 
 OpenCode Go models in Goose and Grok CLI (2027-01-01): the retired models glm-5.2 and kimi-k2.7-code are replaced by glm-5.3 and kimi-k3.1-pro in the Goose provider oc_go and in the Grok CLI. Goose context limits now match the limits reported by OpenCode Go: 1000000 for glm-5.3 and 1048576 for kimi-k3.1-pro. The corresponding Grok aliases are oc-go-glm-5-3 and oc-go-kimi-k3-1-pro. The x-opencode-session header settings are unchanged.
+
+### OpenCode xAI API key (2027-01-02)
+
+Covered by Axel's 2027-01-01 instruction at 17:27 CET: "Fix Everything".
+
+- The local ~/.config/pass-cli/mcp-refs.env now contains XAI_API_KEY, pointing to the XAI_API_KEY field of the dedicated Proton Pass item. It is still references only and must not be committed.
+- scripts/mcp-pass-env.sh loads XAI_API_KEY only when the launched command is named opencode. For every other command, including the Grok CLI and Grok Build wrappers, it passes a private temporary reference file without that line to pass-cli, and the child removes the file before starting the command. Those commands keep their previous environment and continue to use SuperGrok OAuth.
+- The live, unmanaged ~/.config/opencode/opencode.jsonc sets provider.xai.options.apiKey to {env:XAI_API_KEY}.
+- The stale xAI OAuth credentials were removed from OpenCode's legacy ~/.local/share/opencode/auth.json and from the credential table in ~/.local/share/opencode/opencode.db, which OpenCode v2 uses. Both were backed up locally outside the repository. Other providers were left unchanged.
+- The ACP launcher ~/.config/opencode/launch-acp-with-env.sh gets the key through this loader without changes. For the terminal CLI, use ~/.local/libexec/mcp-pass-env.sh opencode --standalone ...; a bare opencode still does not load Proton Pass secrets, and the shared background service keeps the environment it started with.
+- ~/.zshrc.local is unchanged and still unsets XAI_API_KEY. Nothing exports it globally. Already running OpenCode ACP processes need to be restarted to pick up the key.
+- Install only the changed loader manually: cp scripts/mcp-pass-env.sh ~/.local/libexec/mcp-pass-env.sh. This is already installed on the primary Mac.
 
 ### Goose
 

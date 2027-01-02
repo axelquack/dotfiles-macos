@@ -23,4 +23,22 @@ if ! command -v pass-cli >/dev/null 2>&1; then
   print -u2 'mcp-pass-env: pass-cli not found'
   exit 1
 fi
+# 2027-01-02: XAI_API_KEY is for OpenCode only. This loader is shared with
+# Grok CLI and Grok Build, which use SuperGrok OAuth and must not receive it.
+if grep -q '^XAI_API_KEY=' "$REFS"; then
+  if [[ "$(basename -- "$1")" == "opencode" ]]; then
+    unset XAI_API_KEY
+    exec pass-cli run --env-file "$REFS" -- "$@"
+  fi
+  # References only; the child removes this private file before starting.
+  filtered="$(umask 077; mktemp "${TMPDIR:-/tmp}/mcp-pass-refs.XXXXXX")" || exit 1
+  grep -v '^XAI_API_KEY=' "$REFS" > "$filtered"
+  rc=$?
+  if (( rc > 1 )); then
+    rm -f -- "$filtered"
+    exit 1
+  fi
+  exec pass-cli run --env-file "$filtered" -- /bin/zsh -c 'rm -f -- "$1"; shift; exec "$@"' mcp-pass-env "$filtered" "$@"
+fi
+
 exec pass-cli run --env-file "$REFS" -- "$@"

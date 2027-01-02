@@ -15,6 +15,18 @@ Group bullets under the categories that apply: Added, Changed, Deprecated, Remov
 
 Use one heading per change: `## YYYY-MM-DD — title`. Under it, keep only the subsections that have items. End with a Why line.
 
+## 2027-01-02 — Load the OpenCode xAI API key from Proton Pass
+
+### Added
+
+- The per-process Proton Pass loader supplies XAI_API_KEY to OpenCode only. Grok CLI, Grok Build and other commands launched through the same loader do not receive it.
+
+### Fixed
+
+- Switched OpenCode's xAI provider to that API key after removing stale xAI OAuth credentials, with local backups.
+
+Why: OpenCode's stale xAI OAuth login fails with invalid_grant, while Grok CLI and Grok Build must keep using SuperGrok OAuth.
+
 ## 2027-01-01 — Replace retired OpenCode Go models in Goose and Grok CLI
 
 ### Changed
